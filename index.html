@@ -384,7 +384,7 @@
   .page.active{display:block;}
 
   /* ===== 日记页：像纸页的编辑区 ===== */
-  .diary-head{display:flex;align-items:center;gap:8px;margin:0 2px 9px;min-height:34px;flex-wrap:nowrap;}
+  .diary-head{display:flex;align-items:center;gap:8px;margin:0 2px 8px;min-height:34px;flex-wrap:nowrap;}
   /* 日期胶囊：里面套一个透明的原生 date 输入框，点一下就弹日历 */
   .date-pill{
     position:relative;display:inline-flex;align-items:center;gap:6px;
@@ -408,31 +408,69 @@
   .diary-card{
     position:relative;display:flex;flex-direction:column;overflow:hidden;
     background:var(--card);border:1px solid #f2ece1;border-radius:20px;
-    padding:10px 6px 6px;margin-bottom:10px;
+    padding:12px 4px 8px;margin-bottom:10px;
     box-shadow:0 1px 2px rgba(58,52,44,.03),0 6px 18px rgba(140,112,80,.04);
   }
   .diary-reader{
-    flex:1 1 auto;min-height:0;overflow-y:auto;padding:2px 12px 12px;
+    flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 14px 12px;
     font-size:16px;line-height:1.8;color:var(--text);white-space:pre-wrap;word-break:break-word;
     -webkit-overflow-scrolling:touch;
   }
   .diary-editor{
-    flex:1 1 auto;min-height:0;overflow-y:auto;padding:2px 12px 12px;
+    flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 14px 12px;
     font-size:16px;line-height:1.8;color:var(--text);outline:none;white-space:pre-wrap;word-break:break-word;
     -webkit-overflow-scrolling:touch;caret-color:var(--accent);
   }
   .diary-editor:empty::before{content:"写点今天的事…";color:#c3bbad;}
   .reader-empty{color:#c3bbad;font-size:15px;line-height:1.8;}
+  .diary-count{font-size:12px;color:var(--muted);padding:2px 4px 0;margin-top:6px;letter-spacing:.02em;}
 
-  /* 颜色工具栏：仅编辑态显示 */
-  .color-bar{flex:0 0 auto;display:none;gap:6px;flex-wrap:wrap;padding:8px 12px 4px;}
-  body.editing .color-bar{display:flex;}
-  .color-chip{
-    display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);
-    padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-family:inherit;
+  /* 日记列表视图 */
+  .list-head{display:flex;align-items:center;gap:8px;margin:0 2px 12px;}
+  .new-note-btn{
+    margin-left:auto;display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 15px;
+    border-radius:999px;border:none;background:var(--accent);color:#fff;font-family:inherit;
+    font-size:13px;cursor:pointer;white-space:nowrap;
   }
-  .color-chip.active{border-color:var(--accent);color:var(--accent);}
-  .sw{width:10px;height:10px;border-radius:50%;display:inline-block;}
+  .new-note-btn:active{opacity:.88;}
+  .note-list{display:flex;flex-direction:column;gap:10px;}
+  .note-card{
+    background:var(--card);border:1px solid #f2ece1;border-radius:18px;padding:13px 14px;cursor:pointer;
+    box-shadow:0 1px 2px rgba(58,52,44,.03),0 6px 18px rgba(140,112,80,.04);
+  }
+  .note-card:hover{border-color:#e6ddcf;}
+  .note-title{font-size:15px;font-weight:700;color:var(--text);line-height:1.5;word-break:break-word;}
+  .note-preview{font-size:13.5px;color:var(--muted);line-height:1.7;margin-top:5px;word-break:break-word;}
+  .note-date{font-size:12px;color:var(--muted);margin-top:8px;letter-spacing:.02em;}
+  .back-btn{flex-shrink:0;}
+
+  /* 颜色入口：固定在屏幕右下角的小圆按钮，点开向上弹出紧凑色板 */
+  .color-toggle{
+    position:fixed;right:18px;bottom:calc(146px + env(safe-area-inset-bottom));z-index:45;
+    width:38px;height:38px;border-radius:50%;
+    border:1px solid var(--line);background:var(--card);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    box-shadow:0 4px 14px rgba(90,70,45,.18),0 1px 4px rgba(90,70,45,.10);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .color-toggle:active{opacity:.88;}
+  .color-dot{
+    width:13px;height:13px;border-radius:50%;background:var(--text);
+    border:1px solid rgba(58,52,44,.12);
+  }
+  .color-pop{
+    position:fixed;right:18px;bottom:calc(196px + env(safe-area-inset-bottom));z-index:45;min-width:150px;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:7px;box-shadow:0 6px 20px rgba(90,70,45,.16);
+    display:flex;flex-direction:column;gap:3px;
+  }
+  .color-opt{
+    display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:12px;
+    font-size:13px;color:var(--text);cursor:pointer;font-family:inherit;white-space:nowrap;
+  }
+  .color-opt.active{background:#f6efe3;}
+  .color-opt .sw{width:12px;height:12px;}
+  .sw{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0;}
   .sw-default{background:var(--text);}
   .sw-red{background:#a85c48;} .sw-green{background:#4f7a5a;} .sw-blue{background:#5b7186;}
   .sw-orange{background:#b97a45;} .sw-plum{background:#8a5570;}
@@ -611,7 +649,7 @@
   body.fs-mode .diary-editor{flex:1 1 auto;height:100%;overflow-y:auto;}
   /* 编辑态 */
   body.editing .edit-hint{display:block;}
-  body.editing .past-btn{display:none !important;}
+  body.editing .past-btn:not(.back-btn){display:none !important;}
   body.editing .done-btn{display:inline-flex;}
   body.editing .diary-card{border-color:#ece2d2;box-shadow:0 2px 4px rgba(58,52,44,.04),0 10px 26px rgba(140,112,80,.06);}
   body.editing .diary-editor{font-size:17px;line-height:1.85;padding:6px 14px 16px;}
@@ -807,6 +845,13 @@
   body.night .saved,
   body.night .edit-hint{color:#8b8377;}
   body.night .diary-card{background:#2c2a28;border-color:#3a3632;box-shadow:none;}
+  body.night .color-toggle{background:#302d2a;border-color:#443f39;}
+  body.night .color-pop{background:#302d2a;border-color:#443f39;box-shadow:0 6px 20px rgba(0,0,0,.4);}
+  body.night .color-opt.active{background:#3d3833;}
+  body.night .note-card{background:#2c2a28;border-color:#3a3632;box-shadow:none;}
+  body.night .note-card:hover{border-color:#4a453f;}
+  body.night .note-preview{color:#a79c8d;}
+  body.night .note-date{color:#9d9488;}
   body.night .diary-editor{color:#ece5da;}
   body.night .diary-editor:empty::before{color:#7f776b;}
   body.night .c-red{color:#d8957e;} body.night .c-green{color:#84b896;}
@@ -920,48 +965,68 @@
   <!-- ================= 页面二：日记 ================= -->
   <section class="page" id="pageDiary">
 
-    <div class="top">
-      <h1>日记</h1>
-      <p class="meta" id="diaryMeta">共 0 篇 · 只存在本机</p>
-    </div>
-
-    <!-- 日期条：左日期胶囊，右侧往期日记 + 全屏，一行不换行 -->
-    <div class="diary-head">
-      <label class="date-pill" id="datePill">
-        <i class="has-dot"></i>
-        <span id="diaryDateText">今天</span>
-        <input type="date" id="diaryDate" aria-label="选择日期" />
-      </label>
-      <span class="saved" id="savedTip">已自动保存</span>
-      <div class="head-right">
+    <!-- 视图一：日记卡片列表 -->
+    <div class="diary-list-view" id="diaryListView">
+      <div class="top">
+        <h1>日记</h1>
+        <p class="meta" id="diaryMeta">共 0 篇 · 只存在本机</p>
+      </div>
+      <div class="list-head">
         <button type="button" class="past-btn" id="pastBtn">
           <span class="pt-long" id="pastLabel">往期日记（0）</span>
           <span class="pt-short" id="pastLabelShort">往期（0）</span>
         </button>
-        <button type="button" class="past-btn" id="editBtn">
-          <span id="editLabel">编辑</span>
-        </button>
-        <button type="button" class="done-btn" id="doneBtn">完成</button>
+        <button type="button" class="new-note-btn" id="newNoteBtn">＋ 写新日记</button>
       </div>
+      <div class="note-list" id="diaryCardList"></div>
+      <p class="empty hidden" id="diaryEmptyList">还没有日记，点「写新日记」开始记录</p>
     </div>
 
-    <!-- 编辑中提示 -->
-    <p class="edit-hint" id="editHint">编辑中 · 自动保存</p>
-
-    <!-- 纸页式编辑区：默认只读浏览，点右上角「编辑」才可修改 -->
-    <div class="diary-card" id="diaryCard">
-      <div class="color-bar" id="colorBar">
-        <button type="button" class="color-chip active" data-cls="" title="默认颜色"><i class="sw sw-default"></i>默认</button>
-        <button type="button" class="color-chip" data-cls="c-red" title="棕红"><i class="sw sw-red"></i>棕红</button>
-        <button type="button" class="color-chip" data-cls="c-green" title="墨绿"><i class="sw sw-green"></i>墨绿</button>
-        <button type="button" class="color-chip" data-cls="c-blue" title="蓝灰"><i class="sw sw-blue"></i>蓝灰</button>
-        <button type="button" class="color-chip" data-cls="c-orange" title="暖橙"><i class="sw sw-orange"></i>暖橙</button>
-        <button type="button" class="color-chip" data-cls="c-plum" title="紫红"><i class="sw sw-plum"></i>紫红</button>
+    <!-- 视图二：单篇编辑 / 查看 -->
+    <div class="diary-editor-view hidden" id="diaryEditorView">
+      <div class="diary-head">
+        <button type="button" class="past-btn back-btn" id="backBtn">← 返回</button>
+        <label class="date-pill" id="datePill">
+          <i class="has-dot"></i>
+          <span id="diaryDateText">今天</span>
+          <input type="date" id="diaryDate" aria-label="选择日期" />
+        </label>
+        <span class="saved" id="savedTip">已自动保存</span>
       </div>
-      <div class="diary-reader" id="diaryReader"></div>
-      <div class="diary-editor" id="diaryEditor" contenteditable="true" spellcheck="false"></div>
-    </div>
 
+      <!-- 编辑中提示 -->
+      <p class="edit-hint" id="editHint">编辑中 · 自动保存</p>
+
+      <!-- 纸页式编辑区：进入即处于可编辑状态 -->
+      <button type="button" class="color-toggle" id="colorToggle" title="文字颜色" aria-label="文字颜色">
+        <span class="color-dot" id="colorDot"></span>
+      </button>
+      <div class="color-pop hidden" id="colorPop" role="dialog" aria-label="文字颜色">
+        <div class="color-opt active" data-cls="">
+          <i class="sw sw-default"></i><span>默认</span>
+        </div>
+        <div class="color-opt" data-cls="c-red">
+          <i class="sw sw-red"></i><span>棕红</span>
+        </div>
+        <div class="color-opt" data-cls="c-green">
+          <i class="sw sw-green"></i><span>墨绿</span>
+        </div>
+        <div class="color-opt" data-cls="c-blue">
+          <i class="sw sw-blue"></i><span>蓝灰</span>
+        </div>
+        <div class="color-opt" data-cls="c-orange">
+          <i class="sw sw-orange"></i><span>暖橙</span>
+        </div>
+        <div class="color-opt" data-cls="c-plum">
+          <i class="sw sw-plum"></i><span>紫红</span>
+        </div>
+      </div>
+      <div class="diary-card" id="diaryCard">
+        <div class="diary-reader" id="diaryReader"></div>
+        <div class="diary-editor" id="diaryEditor" contenteditable="true" spellcheck="false"></div>
+      </div>
+      <div class="diary-count" id="diaryCount">字数：0</div>
+    </div>
 
   </section>
 
@@ -2327,7 +2392,7 @@ var curPage   = 'tasks';
 
 function switchPage(name){
   if(name === curPage) return;
-  if(curPage === 'diary'){ if(editing) exitEdit(); else flushDiary(); }   // 离开日记页先保存并退出编辑
+  if(curPage === 'diary'){ if(editing) backToList(); else flushDiary(); }   // 离开日记页先保存并返回列表
   scrollMem[curPage] = window.pageYOffset || 0;
 
   curPage = name;
@@ -2354,12 +2419,13 @@ var diary = loadDiary();
 var diaryDate = toDateValue(new Date());
 var searchKey = '';
 var dSaveTimer = null;
-var fsMode = false;                // 沉浸模式（全屏写）
 
 var diaryDateInput = document.getElementById('diaryDate');
 var diaryDateText  = document.getElementById('diaryDateText');
 var diaryEditor    = document.getElementById('diaryEditor');
-var colorBar       = document.getElementById('colorBar');
+var colorToggle   = document.getElementById('colorToggle');
+var colorPop      = document.getElementById('colorPop');
+var colorDot      = document.getElementById('colorDot');
 var diaryMeta      = document.getElementById('diaryMeta');
 var savedTip       = document.getElementById('savedTip');
 var diarySearch    = document.getElementById('diarySearch');
@@ -2369,15 +2435,22 @@ var exportBtn      = document.getElementById('exportBtn');
 var datePill       = document.getElementById('datePill');
 var diaryCard      = document.getElementById('diaryCard');
 var diaryReader    = document.getElementById('diaryReader');
+var diaryCount     = document.getElementById('diaryCount');
 var pastBtn        = document.getElementById('pastBtn');
 var pastLabel      = document.getElementById('pastLabel');
 var pastModal      = document.getElementById('pastModal');
 var pastClose      = document.getElementById('pastClose');
 var pastLabelShort = document.getElementById('pastLabelShort');
-var editBtn        = document.getElementById('editBtn');
-var doneBtn        = document.getElementById('doneBtn');
 var editHint       = document.getElementById('editHint');
-var editing        = false;            // 是否处于编辑状态（默认只读浏览）
+var diaryListView   = document.getElementById('diaryListView');
+var diaryEditorView = document.getElementById('diaryEditorView');
+var diaryCardList   = document.getElementById('diaryCardList');
+var diaryEmptyList  = document.getElementById('diaryEmptyList');
+var newNoteBtn      = document.getElementById('newNoteBtn');
+var backBtn         = document.getElementById('backBtn');
+var editing        = false;            // 是否处于单篇编辑状态
+var diaryView      = 'list';          // list | editor
+var writingColor   = '';              // 当前书写颜色：'' 表示跟随正文继承色
 
 function escapeHtmlText(v){
   return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -2434,6 +2507,14 @@ function sanitize(html){
     });
   }
   walk(t);
+  // 合并嵌套的同色 span，避免颜色包裹一层层套下去
+  t.querySelectorAll('span.c-red,span.c-green,span.c-blue,span.c-orange,span.c-plum').forEach(function(span){
+    var p = span.parentNode;
+    if(p && p.tagName === 'SPAN' && p.className === span.className){
+      while(span.firstChild) p.insertBefore(span.firstChild, span);
+      p.removeChild(span);
+    }
+  });
   return t.innerHTML;
 }
 // 剥开片段里所有颜色包裹（颜色 class / font / 内联 color），文字保留、回到继承颜色
@@ -2489,6 +2570,7 @@ function writeDiary(){
   flashSaved();
   syncDateMark();
   renderHistory();
+  updateCount();
 }
 // 把还在等的那次自动保存立刻执行
 function flushDiary(){
@@ -2496,23 +2578,41 @@ function flushDiary(){
 }
 
 /* ---------- 只读阅读器：渲染带颜色的日记正文 ---------- */
+function updateCount(){
+  var source = editing ? diaryEditor.innerHTML : (diary[diaryDate] || '');
+  var t = stripText(source);
+  var n = t.replace(/\s/g, '').length;   // 空格、换行不计入
+  diaryCount.textContent = '字数：' + n;
+}
 function renderReader(){
   var html = diary[diaryDate] || '';
   if(!stripText(html)){
     diaryReader.innerHTML = '<div class="reader-empty">这天还没有日记，点编辑开始写</div>';
+    updateCount();
     return;
   }
   diaryReader.innerHTML = sanitize(html);
+  updateCount();
 }
 
-/* ---------- 选中文字上色 ---------- */
-function applyColor(cls){
+/* ---------- 文字颜色：先选颜色，后续输入自动着色 ---------- */
+var SWATCH_BG = {
+  'c-red':'#a85c48', 'c-green':'#4f7a5a', 'c-blue':'#5b7186',
+  'c-orange':'#b97a45', 'c-plum':'#8a5570'
+};
+
+// 选中已有文字重新上色（默认：剥开颜色包裹，回到正文继承色，不加黑色）
+var savedRange = null;   // 打开色板前保存的文字选区
+function getTargetRange(){
   var sel = window.getSelection();
-  if(!sel || sel.isCollapsed) return;
-  if(!diaryEditor.contains(sel.anchorNode)) return;
-  var range = sel.getRangeAt(0);
+  if(sel && !sel.isCollapsed && diaryEditor.contains(sel.anchorNode)) return sel.getRangeAt(0);
+  if(savedRange && diaryEditor.contains(savedRange.endContainer)) return savedRange;
+  return null;
+}
+function applyColor(cls, range){
+  range = range || getTargetRange();
+  if(!range) return;
   if(!cls){
-    // 默认：剥开颜色包裹，文字回到正文继承颜色，不加黑色
     var frag0 = range.extractContents();
     stripColorMarks(frag0);
     range.insertNode(frag0);
@@ -2520,13 +2620,12 @@ function applyColor(cls){
     scheduleColorSave(); return;
   }
   var frag  = range.extractContents();
-  // 剥开片段里已有的上色（含误写黑色），避免颜色嵌套
   stripColorMarks(frag);
   var span = document.createElement('span');
   span.className = cls;
   span.appendChild(frag);
   range.insertNode(span);
-  sel.removeAllRanges();
+  if(window.getSelection()) window.getSelection().removeAllRanges();
   scheduleColorSave();
 }
 function scheduleColorSave(){
@@ -2534,11 +2633,95 @@ function scheduleColorSave(){
   dSaveTimer = setTimeout(writeDiary, 300);
 }
 
-document.querySelectorAll('.color-chip').forEach(function(chip){
-  chip.addEventListener('click', function(){
-    if(!editing) return;
-    applyColor(chip.getAttribute('data-cls') || '');
+// 同步入口圆点与色板选中态
+function syncColorUI(){
+  colorDot.style.background = writingColor ? SWATCH_BG[writingColor] : 'var(--text)';
+  document.querySelectorAll('.color-opt').forEach(function(opt){
+    opt.classList.toggle('active', (opt.getAttribute('data-cls') || '') === writingColor);
   });
+}
+function closeColorPop(){ colorPop.classList.add('hidden'); }
+
+// 选颜色：有选中文字就给选中文字上色；没有选中则作为接下来的书写颜色
+function pickColor(cls){
+  writingColor = cls || '';
+  var range = getTargetRange();
+  if(range) applyColor(writingColor, range);
+  closeColorPop();
+  syncColorUI();
+  if(!range) scheduleColorSave();
+}
+
+// 光标是否已处于同色包裹内（避免重复嵌套同色 span）
+function insideSameColor(node, cls){
+  var p = node;
+  while(p && p !== diaryEditor){
+    if(p.nodeType === 1 && p.className === cls) return true;
+    p = p.parentNode;
+  }
+  return false;
+}
+
+// 把本次新插入的文字包成当前颜色（不影响段落、换行、字号行距）
+function wrapInserted(cls, beforeRange){
+  var sel = window.getSelection();
+  if(!sel || !sel.rangeCount) return;
+  var after = sel.getRangeAt(0).cloneRange();
+  var r = document.createRange();
+  if(beforeRange && diaryEditor.contains(beforeRange.endContainer)){
+    r.setStart(beforeRange.endContainer, beforeRange.endOffset);
+  }else{
+    r.selectNodeContents(diaryEditor);
+    r.collapse(false);
+  }
+  r.setEnd(after.endContainer, after.endOffset);
+  if(r.collapsed) return;
+  if(insideSameColor(r.startContainer, cls)) return;   // 已在同色段内，无需重复包裹
+  var frag = r.extractContents();
+  stripColorMarks(frag);
+  var hasText = !!frag.textContent;
+  var hasBr = !!frag.querySelector('br');
+  if(!hasText && !hasBr){ r.insertNode(frag); return; }
+  var span = document.createElement('span');
+  span.className = cls;
+  span.appendChild(frag);
+  r.insertNode(span);
+  var nr = document.createRange();
+  nr.selectNodeContents(span);
+  nr.collapse(false);
+  sel.removeAllRanges(); sel.addRange(nr);
+}
+
+colorToggle.addEventListener('click', function(ev){
+  ev.stopPropagation();
+  if(!editing) return;
+  var sel = window.getSelection();
+  savedRange = (sel && !sel.isCollapsed && diaryEditor.contains(sel.anchorNode))
+    ? sel.getRangeAt(0).cloneRange() : null;
+  colorPop.classList.toggle('hidden');
+});
+document.querySelectorAll('.color-opt').forEach(function(opt){
+  opt.addEventListener('click', function(ev){
+    ev.stopPropagation();
+    if(!editing) return;
+    pickColor(opt.getAttribute('data-cls') || '');
+  });
+});
+// 点色板外部收起
+document.addEventListener('click', function(ev){
+  if(colorPop.classList.contains('hidden')) return;
+  if(colorPop.contains(ev.target) || colorToggle.contains(ev.target)) return;
+  closeColorPop();
+});
+// 记录输入前的光标位置，便于只给新插入文字着色
+var caretBefore = null;
+diaryEditor.addEventListener('beforeinput', function(e){
+  if(!writingColor || !editing){ caretBefore = null; return; }
+  if(e.inputType && /^insert/.test(e.inputType)){
+    var sel = window.getSelection();
+    caretBefore = (sel && sel.rangeCount && diaryEditor.contains(sel.anchorNode))
+      ? sel.getRangeAt(0).cloneRange() : null;
+  }
 });
 
 var savedTimer = null;
@@ -2550,7 +2733,7 @@ function flashSaved(){
 
 /* ---------- 编辑区高度：只读态铺到底部导航上方，最小占可视区 60% ---------- */
 function sizeEditor(){
-  if(fsMode) return;                                  // 全屏（阅读/编辑）高度由 CSS 固定
+  if(diaryView !== 'editor') return;
   var nav = 62;
   var base = Math.round((window.innerHeight - nav) * 0.6);
   var top = diaryCard.getBoundingClientRect().top + (window.pageYOffset || 0);
@@ -2561,15 +2744,26 @@ function sizeEditor(){
 }
 window.addEventListener('resize', function(){ sizeEditor(); });
 
-/* ---------- 编辑状态 ---------- */
-function enterEdit(){
-  if(editing) return;
-  flushDiary();
+/* ---------- 列表 / 单篇编辑 两个视图切换 ---------- */
+function openEntry(key){
+  if(editing) flushDiary();
+  diaryDate = key;
+  diaryDateInput.value = key;
+  diaryDateText.textContent = shortDateText(key);
+  diaryEditor.innerHTML = diary[key] || '';
+  writingColor = '';                 // 进入一篇时回到正文原色
+  savedRange = null;
+  closeColorPop();
+  syncColorUI();
+  diaryView = 'editor';
   editing = true;
-  fsMode = true;
-  diaryEditor.innerHTML = diary[diaryDate] || '';
-  document.body.classList.add('fs-mode', 'editing');
-  diaryCard.style.height = '';            // clear 内联高度，交给 CSS 撑满
+  diaryListView.classList.add('hidden');
+  diaryEditorView.classList.remove('hidden');
+  document.body.classList.add('editing');
+  savedTip.classList.remove('show');
+  syncDateMark();
+  renderReader();
+  updateCount();
   setTimeout(function(){
     diaryEditor.focus();
     var range = document.createRange();
@@ -2580,34 +2774,26 @@ function enterEdit(){
     diaryEditor.scrollTop = diaryEditor.scrollHeight;
   }, 40);
 }
-function exitEdit(){
+function backToList(){
   if(!editing) return;
   editing = false;
   clearTimeout(dSaveTimer); dSaveTimer = null;
-  writeDiary();                       // 退出前一定落盘
-  document.body.classList.remove('editing', 'fs-mode');
-  fsMode = false;
+  writeDiary();                       // 返回前一定落盘
+  document.body.classList.remove('editing');
+  diaryEditorView.classList.add('hidden');
+  diaryListView.classList.remove('hidden');
+  diaryView = 'list';
   if(document.activeElement === diaryEditor) diaryEditor.blur();
-  diaryCard.style.height = '';
-  sizeEditor();
-  renderReader();
+  renderList();
 }
-editBtn.addEventListener('click', enterEdit);
-doneBtn.addEventListener('click', exitEdit);
+function newEntry(){
+  openEntry(toDateValue(new Date()));
+}
+backBtn.addEventListener('click', backToList);
+newNoteBtn.addEventListener('click', newEntry);
 
-// 切到某一天
-function loadDiaryDate(key){
-  if(editing) exitEdit();          // 编辑中切日期：先保存当前内容
-  diaryDate = key;
-  diaryDateInput.value = key;
-  diaryDateText.textContent = shortDateText(key);
-  diaryEditor.innerHTML = diary[key] || '';
-  savedTip.classList.remove('show');
-  syncDateMark();
-  renderReader();
-  renderHistory();
-  diaryEditor.scrollTop = 0;
-}
+// 兼容旧调用：切到某一天（直接进入单篇编辑）
+function loadDiaryDate(key){ openEntry(key); }
 // 日期条上「这天有内容」的小圆点
 function syncDateMark(){
   var has = !!stripText(diary[diaryDate]);
@@ -2616,8 +2802,21 @@ function syncDateMark(){
 
 diaryEditor.addEventListener('input', function(){
   if(!editing) return;
+  updateCount();
+  if(writingColor) wrapInserted(writingColor, caretBefore);
+  caretBefore = null;
   clearTimeout(dSaveTimer);
   dSaveTimer = setTimeout(writeDiary, 900);   // 停手约 1 秒自动保存
+});
+diaryEditor.addEventListener('paste', function(){
+  if(!editing) return;
+  var sel = window.getSelection();
+  var before = (sel && sel.rangeCount && diaryEditor.contains(sel.anchorNode))
+    ? sel.getRangeAt(0).cloneRange() : null;
+  setTimeout(function(){
+    updateCount();
+    if(writingColor) wrapInserted(writingColor, before);
+  }, 0);
 });
 // 关页面前兜底存一下
 window.addEventListener('beforeunload', function(){ flushDiary(); });
@@ -2685,7 +2884,7 @@ pastModal.addEventListener('click', function(e){ if(e.target === pastModal) clos
 document.addEventListener('keydown', function(e){
   if(e.key !== 'Escape') return;
   if(!ymPanel.classList.contains('hidden')){ closeYmPanel(); return; }
-  if(editing){ exitEdit(); return; }
+  if(editing){ backToList(); return; }
   if(isPastOpen()) closePast();
 });
 
@@ -2815,20 +3014,42 @@ function renderCalendar(){
   }
 }
 
-// 点日历上的某一天 / 列表某一条：关弹窗，编辑区切到那天
+// 点日历上的某一天 / 往期列表某一条：关弹窗，进入这篇编辑
 function pickDay(key){
-  var had = hasDiary(key);
-  flushDiary();
-  loadDiaryDate(key);
-  renderCalendar();
-  renderHistory();
   closePast();
-  sizeEditor();
-  if(!had) toast('这天还没有日记，可以直接开始写');
-  try{ diaryEditor.focus(); }catch(e){}
+  openEntry(key);
+  if(!hasDiary(key)) toast('这天还没有日记，可以直接开始写');
 }
 
-/* ---------- 列表 ---------- */
+/* ---------- 主列表：日记卡片（近到远） ---------- */
+function renderList(){
+  var all = Object.keys(diary).sort().reverse();   // 空正文也保留在列表里，标题按「无标题」处理
+  diaryMeta.textContent = '共 ' + all.length + ' 篇 · 只存在本机';
+  if(pastLabel) pastLabel.textContent = '往期日记（' + all.length + '）';
+  if(pastLabelShort) pastLabelShort.textContent = '往期（' + all.length + '）';
+  diaryCardList.innerHTML = '';
+  diaryEmptyList.classList.toggle('hidden', all.length > 0);
+
+  all.forEach(function(k){
+    var plain = stripText(diary[k]);
+    var firstLine = (plain.split('\n')[0] || '').trim();
+    var title = firstLine || '无标题';
+    var preview = plain.replace(/\s+/g, ' ').trim();
+    var more = preview.length > 40;
+    preview = preview.slice(0, 40) + (more ? '…' : '');
+
+    var card = document.createElement('div');
+    card.className = 'note-card';
+    var t = document.createElement('div'); t.className = 'note-title'; t.textContent = title;
+    var p = document.createElement('div'); p.className = 'note-preview'; p.textContent = preview;
+    var d = document.createElement('div'); d.className = 'note-date'; d.textContent = shortDateText(k);
+    card.appendChild(t); card.appendChild(p); card.appendChild(d);
+    card.addEventListener('click', function(){ openEntry(k); });
+    diaryCardList.appendChild(card);
+  });
+}
+
+/* ---------- 往期弹窗列表 ---------- */
 function renderHistory(){
   var all = diaryKeys();
   var q = searchKey.toLowerCase();
@@ -2900,11 +3121,20 @@ function deleteDiary(k){
   clearTimeout(dSaveTimer); dSaveTimer = null;
   delete diary[k];
   saveDiaryFile();
-  if(diaryDate === k) diaryEditor.innerHTML = '';
+  if(diaryDate === k){
+    diaryEditor.innerHTML = '';
+    if(editing){
+      editing = false; diaryView = 'list';
+      document.body.classList.remove('editing');
+      diaryEditorView.classList.add('hidden');
+      diaryListView.classList.remove('hidden');
+    }
+  }
   flashSaved();
   syncDateMark();
   renderCalendar();
   renderHistory();
+  renderList();
   toast('已删除');
 }
 
@@ -2937,10 +3167,12 @@ exportBtn.addEventListener('click', function(){
 
 function renderDiary(){
   closePast();               // 切 tab / 刷新进来，弹窗默认关闭
-  if(editing) exitEdit();    // 任何情况下都回到只读
-  loadDiaryDate(diaryDate);
+  if(editing) backToList();  // 任何情况下都回到列表
+  diaryView = 'list';
+  diaryListView.classList.remove('hidden');
+  diaryEditorView.classList.add('hidden');
+  renderList();
   renderCalendar();
-  sizeEditor();
 }
 
 /* =========================================================
@@ -3050,7 +3282,10 @@ function toast(msg, ms){
    ========================================================= */
 resetForm();
 render();
-loadDiaryDate(diaryDate);   // 日记页先加载今天
+diaryDateInput.value = diaryDate;
+diaryDateText.textContent = shortDateText(diaryDate);
+renderList();               // 日记页先进入列表
+renderCalendar();
 </script>
 <script>
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){

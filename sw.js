@@ -1,5 +1,5 @@
 /* MYDAY 离线缓存 */
-const CACHE = 'myday-v5';
+const CACHE = 'myday-v9';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
