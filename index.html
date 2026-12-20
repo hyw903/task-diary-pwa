@@ -12,7 +12,6 @@
 <meta name="apple-mobile-web-app-title" content="MYDAY" />
 <meta name="description" content="离线可用的任务清单 + 日记本，数据只存在本机。" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
 <link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="manifest" id="appManifest" href="manifest.webmanifest" />
 <title>MYDAY · 任务日记</title>
@@ -154,20 +153,7 @@
   .bar{position:absolute;left:-3px;right:-3px;bottom:0;height:3px;border-radius:2px;background:#cdb695;}
   .dot{width:4px;height:4px;border-radius:50%;background:#8a6a45;}
 
-  /* ===== 表单内的周历条（日期选择） ===== */
-  .strip-date-input{display:none !important;}
-  .date-strip{margin-top:8px;}
-  .strip-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;}
-  .strip-range{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.2px;}
-  .strip-nav{
-    width:28px;height:28px;border:none;border-radius:9px;background:transparent;
-    color:#a2957f;font-family:inherit;font-size:18px;line-height:1;cursor:pointer;transition:.18s;
-  }
-  .strip-nav:hover{background:#f7f1e6;color:var(--accent);}
-  .strip-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
-  .strip-days.enter{animation:stripFade .18s ease;}
   @keyframes stripFade{from{opacity:.4;transform:translateY(2px);}to{opacity:1;transform:none;}}
-  body.night .strip-nav:hover{background:#332f2b;color:#e0bd93;}
 
   /* 筛选提示条 */
   .filter-bar{
@@ -208,6 +194,7 @@
   .item-title{font-size:14.5px;font-weight:600;word-break:break-word;min-width:0;}
   .item-time{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.65;}
   .item-time.warn{color:var(--danger);}
+  .item-remark{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.6;word-break:break-word;white-space:normal;}
 
   /* 弹窗里的星标开关（默认不勾选） */
   .star-row{
@@ -284,9 +271,12 @@
     padding:16px;background:rgba(58,52,44,.34);
   }
   .sheet{
+    position:relative;z-index:65;top:0;
     background:#fffdfa;border-radius:20px;width:100%;max-width:460px;max-height:88vh;
     display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(58,52,44,.22);
+    animation:sheetIn .22s ease;
   }
+  @keyframes sheetIn{from{opacity:0;top:12px;}to{opacity:1;top:0;}}
   .sheet-head{
     display:flex;align-items:center;justify-content:space-between;
     padding:16px 18px 10px;font-size:15px;font-weight:600;
@@ -316,8 +306,27 @@
     background:#fcfaf6;border:1px solid var(--line);border-radius:10px;
     font-family:inherit;outline:none;transition:.18s;
   }
+  .field textarea{
+    width:100%;padding:9px 11px;font-size:13.5px;line-height:1.7;color:var(--text);
+    background:#fcfaf6;border:1px solid var(--line);border-radius:10px;
+    font-family:inherit;outline:none;resize:none;transition:.18s;
+  }
+  .field textarea:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(122,92,62,.12);}
   .time-pair{display:flex;gap:8px;}
   .time-pair input{flex:1;min-width:0;padding:9px 7px;font-size:13.5px;}
+  /* 强制保留原生 date/time 控件外观与可点击性，抬高堆叠层级，确保手机端唤起系统选择器 */
+  input[type="date"],input[type="time"]{
+    -webkit-appearance:auto !important;
+    appearance:auto !important;
+    pointer-events:auto !important;
+    user-select:initial !important;
+    -webkit-user-select:initial !important;
+    transform:translateZ(0px) !important;
+    min-height:44px;
+    position:relative;
+    z-index:10;
+    touch-action:manipulation;
+  }
   input:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(122,92,62,.12);}
   input.invalid{border-color:#e6bdb0;background:#fffaf8;}
 
@@ -533,13 +542,14 @@
   }
   .past-modal.hidden{display:none;}
   .past-dialog{
+    position:relative;top:0;
     width:100%;max-width:520px;max-height:80vh;
     background:#fffdfa;border:1px solid #f2ebe0;border-radius:22px;
     box-shadow:0 18px 48px rgba(58,52,44,.20);
     display:flex;flex-direction:column;overflow:hidden;
     animation:pdIn .22s cubic-bezier(.2,.8,.3,1);
   }
-  @keyframes pdIn{from{opacity:0;transform:translateY(8px) scale(.985);}to{opacity:1;transform:none;}}
+  @keyframes pdIn{from{opacity:0;top:8px;}to{opacity:1;top:0;}}
   .pd-head{
     display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
     padding:12px 12px 8px 16px;border-bottom:1px solid #f5efe5;
@@ -710,7 +720,7 @@
     .past-modal{align-items:flex-end;padding:0;}
     .past-dialog{max-width:none;max-height:88vh;border-radius:22px 22px 0 0;border-bottom:none;
       animation:pdUp .26s cubic-bezier(.2,.8,.3,1);padding-bottom:env(safe-area-inset-bottom);}
-    @keyframes pdUp{from{transform:translateY(24px);opacity:.6;}to{transform:none;opacity:1;}}
+    @keyframes pdUp{from{opacity:0;top:24px;}to{opacity:1;top:0;}}
     .pd-body{padding:10px 12px 2px;}
     .cal-head span{font-size:10px;}
     .cell{height:34px;}
@@ -818,10 +828,13 @@
   body.night input[type="text"],
   body.night input[type="date"],
   body.night input[type="time"],
+  body.night .field textarea,
   body.night .paste-box textarea{background:#332f2b;border-color:#443f39;color:#ece5da;}
   body.night input::placeholder,
+  body.night .field textarea::placeholder,
   body.night .paste-box textarea::placeholder{color:#7f776b;}
   body.night input:focus,
+  body.night .field textarea:focus,
   body.night .paste-box textarea:focus{background:#3a3530;border-color:#d9b183;box-shadow:0 0 0 3px rgba(217,177,131,.15);}
   body.night input.invalid{border-color:#a76b58;background:#3a2f2b;}
   body.night .ghost{background:#332f2b;border-color:#443f39;color:#b3a898;}
@@ -910,6 +923,94 @@
   body.night .d-date{color:#e0bd93;}
   body.night .d-snip{color:#a79c8d;}
   body.night .pp-foot .btn{color:#a79c8d;}
+
+  /* ===== 记账 ===== */
+  .acc-month{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px;}
+  .acc-month-label{font-size:14px;font-weight:600;color:var(--text);min-width:120px;text-align:center;}
+  .acc-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+  .acc-sum-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center;}
+  .acc-sum-label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px;}
+  .acc-sum-card>span:last-child{display:block;font-size:14px;font-weight:600;}
+  .acc-sum-in{color:#4f8a5f;}
+  .acc-sum-out{color:var(--danger);}
+  .acc-sum-balance{color:var(--text);}
+  .acc-list{display:flex;flex-direction:column;gap:8px;}
+  .acc-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;}
+  .acc-item-main{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+  .acc-item-left{min-width:0;}
+  .acc-item-cat{font-size:14px;font-weight:600;color:var(--text);}
+  .acc-item-meta{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.6;}
+  .acc-item-remark{font-size:12px;color:var(--muted);margin-top:2px;word-break:break-word;}
+  .acc-amount{font-size:15px;font-weight:600;white-space:nowrap;}
+  .acc-amount.in{color:#4f8a5f;}
+  .acc-amount.out{color:var(--danger);}
+  .acc-item-side{display:flex;align-items:center;gap:6px;margin-top:8px;}
+  .acc-tag{font-size:11px;border-radius:999px;padding:1px 9px;background:var(--soft);color:var(--accent-2);}
+  .acc-mini{border:none;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;padding:3px 7px;border-radius:8px;font-family:inherit;}
+  .acc-mini:hover{background:var(--soft);color:var(--text);}
+  .acc-mini.danger:hover{color:var(--danger);}
+  .field select{width:100%;padding:9px 11px;font-size:14px;color:var(--text);background:#fcfaf6;border:1px solid var(--line);border-radius:10px;font-family:inherit;outline:none;}
+
+  body.night .acc-sum-card,
+  body.night .acc-item{background:#2c2a28;border-color:#3a3632;}
+  body.night .acc-sum-in{color:#84b896;}
+  body.night .acc-amount.in{color:#84b896;}
+  body.night .acc-sum-out,body.night .acc-amount.out{color:#e08a76;}
+  body.night .acc-sum-balance{color:#ece5da;}
+  body.night .field select{background:#332f2b;border-color:#443f39;color:#ece5da;}
+
+  /* ===== 我的天 ===== */
+  .md-cal{margin-top:2px;}
+  .md-cell{
+    position:relative;height:42px;border:none;background:transparent;border-radius:12px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-family:inherit;font-size:13px;color:#8d8478;padding:0;cursor:pointer;transition:.15s;
+  }
+  .md-cell.blank{visibility:hidden;pointer-events:none;}
+  .md-cell:hover{background:#f8f2e8;}
+  .md-cell .num{width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;}
+  .md-cell.today .num{box-shadow:inset 0 0 0 1px #cbb193;color:#8a6a45;font-weight:600;}
+  .md-dots{display:flex;gap:3px;position:absolute;bottom:4px;}
+  .md-dot{width:4.5px;height:4.5px;border-radius:50%;}
+  .md-dot.task{background:#d9b45a;}
+  .md-dot.diary{background:#6f8fb0;}
+  .md-dot.acc{background:var(--danger);}
+
+  .md-block{margin-bottom:16px;}
+  .md-block:last-child{margin-bottom:0;}
+  .md-block-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px;}
+  .md-empty{font-size:12.5px;color:var(--muted);padding:4px 0;line-height:1.7;}
+  .md-task-row{background:#fcfaf6;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;}
+  .md-task-row:last-child{margin-bottom:0;}
+  .md-task-head{display:flex;align-items:center;gap:6px;}
+  .md-task-title{font-size:14px;font-weight:600;color:var(--text);flex:1;min-width:0;word-break:break-word;}
+  .md-task-row.done .md-task-title{text-decoration:line-through;color:var(--muted);}
+  .md-task-star{color:#c99a3f;font-size:13px;}
+  .md-task-meta{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.6;}
+  .md-task-remark{font-size:12px;color:var(--muted);margin-top:2px;word-break:break-word;}
+  .md-diary-preview{background:#fcfaf6;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.8;white-space:pre-wrap;word-break:break-word;color:var(--text);}
+  .md-diary-preview:empty{display:none;}
+  .md-go{margin-top:10px;}
+  .md-sum{display:flex;gap:12px;margin-bottom:10px;font-size:12.5px;color:var(--muted);}
+  .md-sum b{font-weight:600;}
+  .md-sum .in{color:#4f8a5f;}
+  .md-sum .out{color:var(--danger);}
+  .md-acc-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px dashed var(--line);}
+  .md-acc-row:last-of-type{border-bottom:none;}
+  .md-acc-left{min-width:0;}
+  .md-acc-cat{font-size:13px;font-weight:600;color:var(--text);}
+  .md-acc-meta{font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .md-acc-remark{font-size:11.5px;color:var(--muted);word-break:break-word;}
+  .md-acc-amount{font-size:14px;font-weight:600;white-space:nowrap;}
+  .md-acc-amount.in{color:#4f8a5f;}
+  .md-acc-amount.out{color:var(--danger);}
+
+  body.night .md-task-row,
+  body.night .md-diary-preview{background:#302d2a;border-color:#3d3935;}
+  body.night .md-dot.task{background:#d4a04a;}
+  body.night .md-dot.diary{background:#7ea6c6;}
+  body.night .md-sum .in, body.night .md-acc-amount.in{color:#84b896;}
+  body.night .md-sum .out, body.night .md-acc-amount.out{color:#e08a76;}
 
 </style>
 </head>
@@ -1045,6 +1146,59 @@
 
   </section>
 
+  <!-- ================= 页面三：记账 ================= -->
+  <section class="page" id="pageAccount">
+    <div class="top">
+      <h1>记账</h1>
+      <p class="meta" id="accMeta">本月 0 笔</p>
+    </div>
+
+    <div class="acc-month">
+      <button type="button" class="wk-nav" id="accPrevMonth" aria-label="上一月">‹</button>
+      <span class="acc-month-label" id="accMonthLabel">本月</span>
+      <button type="button" class="wk-nav" id="accNextMonth" aria-label="下一月">›</button>
+    </div>
+
+    <div class="acc-summary">
+      <div class="acc-sum-card">
+        <span class="acc-sum-label">总收入</span>
+        <span class="acc-sum-in" id="accIncome">¥0.00</span>
+      </div>
+      <div class="acc-sum-card">
+        <span class="acc-sum-label">总支出</span>
+        <span class="acc-sum-out" id="accExpense">¥0.00</span>
+      </div>
+      <div class="acc-sum-card">
+        <span class="acc-sum-label">结余</span>
+        <span class="acc-sum-balance" id="accBalance">¥0.00</span>
+      </div>
+    </div>
+
+    <div class="acc-list" id="accList"></div>
+    <p class="empty hidden" id="accEmpty">这个月还没有记账记录，点右下角 + 记一笔</p>
+  </section>
+
+  <!-- ================= 页面四：我的天 ================= -->
+  <section class="page" id="pageMyDay">
+    <div class="top">
+      <h1>我的天</h1>
+      <p class="meta" id="mdMeta">每月任务、日记、记账一览</p>
+    </div>
+
+    <div class="acc-month">
+      <button type="button" class="wk-nav" id="mdPrevMonth" aria-label="上一月">‹</button>
+      <span class="acc-month-label" id="mdMonthLabel">本月</span>
+      <button type="button" class="wk-nav" id="mdNextMonth" aria-label="下一月">›</button>
+    </div>
+
+    <div class="cal md-cal">
+      <div class="cal-head">
+        <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+      </div>
+      <div class="cal-grid" id="mdGrid"></div>
+    </div>
+  </section>
+
 </div>
 
 <!-- 底部导航 -->
@@ -1059,10 +1213,21 @@
       <svg viewBox="0 0 24 24"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h4.5"/><path d="M9 12h6M9 15.5h6"/></svg>
     </span><span class="lbl">日记</span>
   </button>
+  <button type="button" data-page="account">
+    <span class="ico">
+      <svg viewBox="0 0 24 24"><path d="M4 7h16v10H4z"/><path d="M4 11h16M8.5 15h3"/></svg>
+    </span><span class="lbl">记账</span>
+  </button>
+  <button type="button" data-page="myday">
+    <span class="ico">
+      <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/></svg>
+    </span><span class="lbl">我的天</span>
+  </button>
 </nav>
 
 <!-- 右下角悬浮加号 -->
 <button type="button" class="fab" id="fab" aria-label="新增任务">+</button>
+<button type="button" class="fab hidden" id="fabAcc" aria-label="记一笔">+</button>
 
 <!-- 弹窗：手动添加 + 批量识别 -->
 <div class="mask hidden" id="modal">
@@ -1090,6 +1255,10 @@
           <input type="text" id="place" maxlength="40" placeholder="地点（可不填）" autocomplete="off" />
         </label>
 
+        <label class="field">
+          <textarea id="remark" rows="2" maxlength="200" placeholder="补充说明（可选）" autocomplete="off"></textarea>
+        </label>
+
         <label class="star-row" id="starRow">
           <input type="checkbox" id="star" />
           <span class="star-box">★</span>
@@ -1100,10 +1269,9 @@
           <label class="field" id="dueField">
             <span>截止时间（可不填）</span>
             <div class="time-pair">
-              <input type="date" id="due" class="strip-date-input" />
+              <input type="date" id="due" />
               <input type="time" id="dueTime" />
             </div>
-            <div class="date-strip" data-for="due"></div>
             <p class="hint" id="dueHint"></p>
           </label>
 
@@ -1111,19 +1279,17 @@
             <label class="field">
               <span>开始时间（可不填）</span>
               <div class="time-pair">
-                <input type="date" id="start" class="strip-date-input" />
+                <input type="date" id="start" />
                 <input type="time" id="startTime" />
               </div>
-              <div class="date-strip" data-for="start"></div>
               <p class="hint" id="startHint"></p>
             </label>
             <label class="field">
               <span>结束时间（可不填）</span>
               <div class="time-pair">
-                <input type="date" id="end" class="strip-date-input" />
+                <input type="date" id="end" />
                 <input type="time" id="endTime" />
               </div>
-              <div class="date-strip" data-for="end"></div>
               <p class="hint" id="endHint"></p>
             </label>
           </div>
@@ -1155,6 +1321,75 @@
       </div>
     </div>
 
+  </div>
+</div>
+
+<!-- 弹窗：记账 -->
+<div class="mask hidden" id="accModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span id="accSheetTitle">记一笔</span>
+      <button type="button" class="icon-btn" id="accCloseBtn" aria-label="关闭">×</button>
+    </div>
+    <div class="sheet-body">
+      <form id="accForm" novalidate>
+        <div class="seg" id="accTypeSeg">
+          <button type="button" data-type="out" class="active">支出</button>
+          <button type="button" data-type="in">收入</button>
+        </div>
+
+        <label class="field">
+          <span>金额（元）</span>
+          <input type="number" id="accAmount" inputmode="decimal" min="0" step="0.01" placeholder="0.00" autocomplete="off" />
+          <p class="hint" id="accAmountHint"></p>
+        </label>
+
+        <label class="field">
+          <span>日期</span>
+          <input type="date" id="accDate" />
+        </label>
+
+        <label class="field">
+          <span>分类</span>
+          <select id="accCategory"></select>
+        </label>
+
+        <label class="field">
+          <input type="text" id="accRemark" maxlength="40" placeholder="备注（可选）" autocomplete="off" />
+        </label>
+
+        <div class="actions">
+          <button type="submit" class="btn primary" id="accSaveBtn">保存</button>
+          <button type="button" class="btn ghost" id="accCancelBtn">取消</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗：我的天 · 当日详情 -->
+<div class="mask hidden" id="mdModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span id="mdDetailTitle">当日详情</span>
+      <button type="button" class="icon-btn" id="mdCloseBtn" aria-label="关闭">×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="md-block">
+        <div class="md-block-title">当日任务</div>
+        <div id="mdTasks"></div>
+      </div>
+      <div class="md-block">
+        <div class="md-block-title">当日日记</div>
+        <div id="mdDiary"></div>
+        <button type="button" class="btn ghost md-go" id="mdWriteBtn">去写日记</button>
+      </div>
+      <div class="md-block">
+        <div class="md-block-title">当日记账</div>
+        <div id="mdAccount"></div>
+        <button type="button" class="btn ghost md-go" id="mdAccBtn">记一笔</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1446,6 +1681,7 @@ var form      = document.getElementById('form');
 var seg       = document.getElementById('seg');
 var titleIn   = document.getElementById('title');
 var placeIn   = document.getElementById('place');
+var remarkIn  = document.getElementById('remark');
 var dueIn     = document.getElementById('due');
 var dueTimeIn = document.getElementById('dueTime');
 var startIn   = document.getElementById('start');
@@ -1453,80 +1689,6 @@ var startTimeIn = document.getElementById('startTime');
 var endIn     = document.getElementById('end');
 var endTimeIn = document.getElementById('endTime');
 
-/* ---------- 表单内周历条：按周选择日期，时分仍用原有时间框 ---------- */
-var STRIP_WEEK = ['周一','周二','周三','周四','周五','周六','周日'];
-function stripDays(anchor){
-  var todayKey = toDateValue(new Date()); var out = [];
-  for(var i = 0; i < 7; i++){
-    var d = new Date(anchor.getTime() + i * 86400000); var key = toDateValue(d);
-    out.push({ key:key, week:STRIP_WEEK[i], dayNum:d.getDate(), month:d.getMonth()+1, year:d.getFullYear(), isToday:key===todayKey });
-  }
-  return out;
-}
-function stripRangeText(days){
-  var a = days[0], b = days[6], thisYear = new Date().getFullYear();
-  var s = (a.year!==thisYear ? a.year+'年' : '') + a.month+'月'+a.dayNum+'日 - ';
-  if(b.year!==a.year) s += b.year+'年';
-  return s + b.month+'月'+b.dayNum+'日';
-}
-function createDateStrip(inputEl, mountEl){
-  var anchor = inputEl.value ? mondayOf(new Date(parseDate(inputEl.value).t)) : mondayOf(new Date());
-  var api = { anchor: anchor };
-
-  function render(){
-    var days = stripDays(api.anchor);
-    mountEl.innerHTML = '';
-    var head = document.createElement('div'); head.className = 'strip-head';
-    var prev = document.createElement('button'); prev.type = 'button'; prev.className = 'strip-nav'; prev.textContent = '‹'; prev.setAttribute('aria-label','上一周');
-    var range = document.createElement('span'); range.className = 'strip-range'; range.textContent = stripRangeText(days);
-    var next = document.createElement('button'); next.type = 'button'; next.className = 'strip-nav'; next.textContent = '›'; next.setAttribute('aria-label','下一周');
-    head.append(prev, range, next);
-    var grid = document.createElement('div'); grid.className = 'strip-days enter';
-    days.forEach(function(d){
-      var b = document.createElement('button'); b.type = 'button';
-      b.className = 'day' + (d.key===inputEl.value ? ' selected' : '') + (d.isToday ? ' today' : '');
-      var wd = document.createElement('span'); wd.className = 'wd'; wd.textContent = d.week;
-      var num = document.createElement('span'); num.className = 'num'; num.textContent = d.dayNum;
-      b.append(wd, num);
-      b.addEventListener('click', function(){
-        inputEl.value = d.key;
-        api.anchor = mondayOf(new Date(parseDate(d.key).t));
-        render();
-        inputEl.dispatchEvent(new Event('change'));
-      });
-      grid.appendChild(b);
-    });
-    mountEl.append(head, grid);
-    prev.addEventListener('click', function(){ api.anchor = new Date(api.anchor.getTime() - 7*86400000); render(); });
-    next.addEventListener('click', function(){ api.anchor = new Date(api.anchor.getTime() + 7*86400000); render(); });
-  }
-
-  // 触摸滑动：横向超阈值整周切换，纵向交给页面滚动（只注册一次）
-  attachWeekSwipe(mountEl, function(dir){
-    api.anchor = new Date(api.anchor.getTime() + dir * 7 * 86400000);
-    render();
-  });
-
-  // 横向滚轮（触控板/鼠标横向滚动）翻周
-  mountEl.addEventListener('wheel', function(e){
-    var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : 0;
-    if(Math.abs(d) < 12) return;
-    e.preventDefault();
-    api.anchor = new Date(api.anchor.getTime() + (d < 0 ? 7 : -7) * 86400000);
-    render();
-  }, { passive:false });
-
-  api.setValue = function(v){
-    inputEl.value = v || '';
-    api.anchor = v ? mondayOf(new Date(parseDate(v).t)) : mondayOf(new Date());
-    render();
-  };
-  render();
-  return api;
-}
-var dueStrip   = createDateStrip(dueIn,   document.querySelector('[data-for="due"]'));
-var startStrip = createDateStrip(startIn, document.querySelector('[data-for="start"]'));
-var endStrip   = createDateStrip(endIn,   document.querySelector('[data-for="end"]'));
 var dueField  = document.getElementById('dueField');
 var rangeBox  = document.getElementById('rangeFields');
 var titleHint = document.getElementById('titleHint');
@@ -1851,6 +2013,13 @@ function render(){
 
     timeEl.textContent = label;
     main.appendChild(timeEl);
+
+    if(it.remark && it.remark.trim()){
+      var rEl = document.createElement('div');
+      rEl.className = 'item-remark';
+      rEl.innerHTML = escapeHtmlText(it.remark).replace(/\n/g, '<br>');
+      main.appendChild(rEl);
+    }
     li.appendChild(main);
 
     // 编辑 / 删除
@@ -1936,11 +2105,12 @@ function openEdit(id){
   setType(target.type);
   titleIn.value = target.title;
   placeIn.value = target.place || '';
-  dueStrip.setValue(target.due || '');
+  remarkIn.value = target.remark || '';
+  dueIn.value = target.due || '';
   dueTimeIn.value = target.dueTime || target.time || '';
-  startStrip.setValue(target.start || '');
+  startIn.value = target.start || '';
   startTimeIn.value = target.startTime || '';
-  endStrip.setValue(target.end || '');
+  endIn.value = target.end || '';
   endTimeIn.value = target.endTime || '';
   starIn.checked = !!target.star;
 
@@ -2020,6 +2190,17 @@ endTimeIn.addEventListener('change', function(){
   endHint.classList.remove('show'); endTimeIn.classList.remove('invalid'); endIn.classList.remove('invalid');
 });
 
+// 日期/时分控件：拦截点击与触摸冒泡，避免被遮罩点击关闭逻辑或外层点击处理截获
+[dueIn, dueTimeIn, startIn, startTimeIn, endIn, endTimeIn].forEach(function(el){
+  ['click','touchstart','touchend'].forEach(function(ev){
+    el.addEventListener(ev, function(e){ e.stopPropagation(); }, { passive:true });
+  });
+  // JS 兜底唤起：真实用户点击下优先调用系统原生 showPicker()；不支持则降级靠原生点击
+  el.addEventListener('click', function(){
+    try{ if(typeof el.showPicker === 'function'){ el.showPicker(); } }catch(err){ /* 降级原生点击 */ }
+  });
+});
+
 /* =========================================================
    新增 / 编辑 / 删除 / 勾选
    ========================================================= */
@@ -2035,6 +2216,7 @@ form.addEventListener('submit', function(e){
       if(items[i].id === editingId){
         items[i].title = title;
         items[i].place = place;
+        items[i].remark = remarkIn.value.replace(/^\s+|\s+$/g,'');
         items[i].type  = curType;
         items[i].star  = !!starIn.checked;
         if(curType === 'due'){
@@ -2066,6 +2248,7 @@ form.addEventListener('submit', function(e){
       startTime: curType === 'range' ? startTimeIn.value : '',
       endTime:   curType === 'range' ? endTimeIn.value : '',
       time: '',
+      remark: remarkIn.value.replace(/^\s+|\s+$/g,''),
       star: !!starIn.checked,
       done: false
     });
@@ -2113,7 +2296,6 @@ function resetForm(){
   dueIn.value = ''; dueTimeIn.value = '';
   startIn.value = ''; startTimeIn.value = '';
   endIn.value = ''; endTimeIn.value = '';
-  dueStrip.setValue(''); startStrip.setValue(''); endStrip.setValue('');
 }
 
 /* =========================================================
@@ -2513,8 +2695,11 @@ clearBtn.addEventListener('click', function(){
    ========================================================= */
 var pageTasks = document.getElementById('pageTasks');
 var pageDiary = document.getElementById('pageDiary');
+var pageAccount = document.getElementById('pageAccount');
+var pageMyDay  = document.getElementById('pageMyDay');
+var fabAcc     = document.getElementById('fabAcc');
 var tabBtns   = document.querySelectorAll('.tabbar button');
-var scrollMem = { tasks: 0, diary: 0 };   // 各页各自记住滚动位置
+var scrollMem = { tasks: 0, diary: 0, account: 0, myday: 0 };   // 各页各自记住滚动位置
 var curPage   = 'tasks';
 
 /* ---------- 历史栈：任务页 / 日记列表 / 日记编辑 三级视图 ---------- */
@@ -2525,8 +2710,11 @@ function paintTasks(){
   curPage='tasks';
   pageTasks.classList.add('active');
   pageDiary.classList.remove('active');
+  pageAccount.classList.remove('active');
+  pageMyDay.classList.remove('active');
   Array.prototype.forEach.call(tabBtns,function(b){ b.classList.toggle('active', b.dataset.page==='tasks'); });
   fab.classList.remove('hidden');
+  fabAcc.classList.add('hidden');
 }
 function paintDiaryList(){
   curPage='diary';
@@ -2535,21 +2723,60 @@ function paintDiaryList(){
   clearTimeout(dSaveTimer); dSaveTimer=null;
   pageTasks.classList.remove('active');
   pageDiary.classList.add('active');
+  pageAccount.classList.remove('active');
+  pageMyDay.classList.remove('active');
   document.body.classList.remove('editing');
   diaryEditorView.classList.add('hidden');
   diaryListView.classList.remove('hidden');
   Array.prototype.forEach.call(tabBtns,function(b){ b.classList.toggle('active', b.dataset.page==='diary'); });
   fab.classList.add('hidden');
+  fabAcc.classList.add('hidden');
   renderList();
+}
+function paintAccount(){
+  curPage='account';
+  pageTasks.classList.remove('active');
+  pageDiary.classList.remove('active');
+  pageAccount.classList.add('active');
+  pageMyDay.classList.remove('active');
+  Array.prototype.forEach.call(tabBtns,function(b){ b.classList.toggle('active', b.dataset.page==='account'); });
+  fab.classList.add('hidden');
+  fabAcc.classList.remove('hidden');
+  renderAccount();
+}
+function paintMyDay(){
+  curPage='myday';
+  pageTasks.classList.remove('active');
+  pageDiary.classList.remove('active');
+  pageAccount.classList.remove('active');
+  pageMyDay.classList.add('active');
+  Array.prototype.forEach.call(tabBtns,function(b){ b.classList.toggle('active', b.dataset.page==='myday'); });
+  document.body.classList.remove('editing');
+  fab.classList.add('hidden');
+  fabAcc.classList.add('hidden');
+  mdRenderCalendar();
 }
 
 function switchPage(name){
   if(name===curPage) return;
-  if(curPage==='diary'){ if(editing) leaveEditorToList(); else flushDiary(); }
+  if(curPage==='diary'){
+    // 离开日记：先保存；跨模块切换时不触发 history.back，避免 popstate 把页面又切回日记
+    if(editing){
+      writeDiary();
+      editing=false; diaryView='list';
+      document.body.classList.remove('editing');
+      diaryEditorView.classList.add('hidden');
+      diaryListView.classList.remove('hidden');
+    } else { flushDiary(); }
+  }
   scrollMem[curPage]=window.pageYOffset||0;
   if(name==='diary'){
     pushRoute('diary-list');
     paintDiaryList();
+  } else if(name==='account'){
+    paintAccount();
+  } else if(name==='myday'){
+    paintMyDay();
   } else {
     if(getRoute()==='diary-list'){ history.back(); } else { paintTasks(); }
   }
@@ -2558,6 +2785,461 @@ function switchPage(name){
 
 Array.prototype.forEach.call(tabBtns, function(b){
   b.addEventListener('click', function(){ switchPage(b.dataset.page); });
+});
+
+/* =========================================================
+   我的天：月日历总览（复用 tasks / diary / account 三套数据，不新增存储）
+   ========================================================= */
+var mdGrid    = document.getElementById('mdGrid');
+var mdModal   = document.getElementById('mdModal');
+var mdTasksEl = document.getElementById('mdTasks');
+var mdDiaryEl = document.getElementById('mdDiary');
+var mdAccEl   = document.getElementById('mdAccount');
+var mdTitleEl = document.getElementById('mdDetailTitle');
+var mdNow     = new Date();
+var mdViewY   = mdNow.getFullYear();
+var mdViewM   = mdNow.getMonth() + 1;
+var mdSelected = '';
+
+function mdHasTask(key){ return items.some(function(it){ return coversDay(it, key); }); }
+function mdHasDiary(key){ return hasDiary(key); }
+function mdHasAcc(key){ return accRecords.some(function(r){ return r.date === key; }); }
+
+function mdRenderCalendar(){
+  var first = new Date(mdViewY, mdViewM - 1, 1);
+  var blank = (first.getDay() + 6) % 7;
+  var days  = new Date(mdViewY, mdViewM, 0).getDate();
+  var todayKey = toDateValue(new Date());
+  mdGrid.innerHTML = '';
+
+  for(var i = 0; i < blank; i++){
+    var b = document.createElement('span');
+    b.className = 'md-cell blank';
+    mdGrid.appendChild(b);
+  }
+  for(var d = 1; d <= days; d++){
+    (function(day){
+      var key = dateStr(mdViewY, mdViewM, day);
+      var cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'md-cell';
+      if(key === todayKey) cell.classList.add('today');
+
+      var num = document.createElement('span');
+      num.className = 'num';
+      num.textContent = day;
+      cell.appendChild(num);
+
+      var dots = document.createElement('span');
+      dots.className = 'md-dots';
+      if(mdHasTask(key)){ var t = document.createElement('i'); t.className = 'md-dot task'; dots.appendChild(t); }
+      if(mdHasDiary(key)){ var dd = document.createElement('i'); dd.className = 'md-dot diary'; dots.appendChild(dd); }
+      if(mdHasAcc(key)){ var aa = document.createElement('i'); aa.className = 'md-dot acc'; dots.appendChild(aa); }
+      cell.appendChild(dots);
+
+      cell.addEventListener('click', function(){ mdOpenDetail(key); });
+      mdGrid.appendChild(cell);
+    })(d);
+  }
+  var curYM = todayKey.slice(0, 7);
+  var thisYM = mdViewY + '-' + pad(mdViewM);
+  document.getElementById('mdMonthLabel').textContent = (curYM === thisYM) ? '本月' : mdViewY + '年' + mdViewM + '月';
+}
+
+function mdRenderTasks(key){
+  var rows = items.filter(function(it){ return coversDay(it, key); });
+  mdTasksEl.innerHTML = '';
+  if(!rows.length){
+    mdTasksEl.innerHTML = '<div class="md-empty">今日暂无任务</div>';
+    return;
+  }
+  rows.forEach(function(it){
+    var row = document.createElement('div');
+    row.className = 'md-task-row' + (it.done ? ' done' : '');
+
+    var head = document.createElement('div');
+    head.className = 'md-task-head';
+    if(it.star){
+      var s = document.createElement('span');
+      s.className = 'md-task-star';
+      s.textContent = '★';
+      head.appendChild(s);
+    }
+    var title = document.createElement('div');
+    title.className = 'md-task-title';
+    title.textContent = it.title || '';
+    head.appendChild(title);
+    row.appendChild(head);
+
+    if(it.place){
+      var pl = document.createElement('div');
+      pl.className = 'md-task-meta';
+      pl.textContent = '地点：' + it.place;
+      row.appendChild(pl);
+    }
+    if(it.remark && it.remark.trim()){
+      var rm = document.createElement('div');
+      rm.className = 'md-task-remark';
+      rm.textContent = it.remark;
+      row.appendChild(rm);
+    }
+    mdTasksEl.appendChild(row);
+  });
+}
+
+function mdRenderDiary(key){
+  var html = diary[key] || '';
+  mdDiaryEl.innerHTML = '';
+  if(!stripText(html)){
+    mdDiaryEl.innerHTML = '<div class="md-empty">今日暂无日记</div>';
+    return;
+  }
+  var prev = document.createElement('div');
+  prev.className = 'md-diary-preview';
+  prev.innerHTML = html;
+  mdDiaryEl.appendChild(prev);
+}
+
+function mdRenderAcc(key){
+  var rows = accRecords.filter(function(r){ return r.date === key; });
+  mdAccEl.innerHTML = '';
+  if(!rows.length){
+    mdAccEl.innerHTML = '<div class="md-empty">今日暂无消费记录</div>';
+    return;
+  }
+  var income = 0, expense = 0;
+  rows.forEach(function(r){
+    var amt = Number(r.amount) || 0;
+    if(r.type === 'in') income += amt; else expense += amt;
+  });
+
+  var sum = document.createElement('div');
+  sum.className = 'md-sum';
+  sum.innerHTML = '<span>收入 <b class="in">' + accMoney(income) + '</b></span>'
+    + '<span>支出 <b class="out">' + accMoney(expense) + '</b></span>'
+    + '<span>净结余 <b>' + accMoney(income - expense) + '</b></span>';
+  mdAccEl.appendChild(sum);
+
+  rows.forEach(function(r){
+    var row = document.createElement('div');
+    row.className = 'md-acc-row';
+    var left = document.createElement('div');
+    left.className = 'md-acc-left';
+    var cat = document.createElement('div');
+    cat.className = 'md-acc-cat';
+    cat.textContent = r.category || '其他';
+    left.appendChild(cat);
+    var meta = document.createElement('div');
+    meta.className = 'md-acc-meta';
+    meta.textContent = r.type === 'in' ? '收入' : '支出';
+    left.appendChild(meta);
+    if(r.remark){
+      var rm = document.createElement('div');
+      rm.className = 'md-acc-remark';
+      rm.textContent = r.remark;
+      left.appendChild(rm);
+    }
+    var amt = document.createElement('div');
+    amt.className = 'md-acc-amount ' + (r.type === 'in' ? 'in' : 'out');
+    amt.textContent = (r.type === 'in' ? '+' : '-') + accMoney(Number(r.amount) || 0);
+    row.appendChild(left);
+    row.appendChild(amt);
+    mdAccEl.appendChild(row);
+  });
+}
+
+function mdOpenDetail(key){
+  mdSelected = key;
+  var d = new Date(key + 'T00:00:00');
+  var wk = ['日','一','二','三','四','五','六'][d.getDay()];
+  mdTitleEl.textContent = key.replace(/-/g, '/') + ' 周' + wk;
+  mdRenderTasks(key);
+  mdRenderDiary(key);
+  mdRenderAcc(key);
+  mdModal.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+}
+function mdCloseDetail(){
+  mdModal.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+}
+
+function mdShiftMonth(delta){
+  var m = mdViewM + delta, y = mdViewY;
+  if(m < 1){ m = 12; y--; }
+  if(m > 12){ m = 1; y++; }
+  mdViewY = y; mdViewM = m;
+  mdRenderCalendar();
+}
+document.getElementById('mdPrevMonth').addEventListener('click', function(){ mdShiftMonth(-1); });
+document.getElementById('mdNextMonth').addEventListener('click', function(){ mdShiftMonth(1); });
+
+document.getElementById('mdWriteBtn').addEventListener('click', function(){
+  var key = mdSelected;
+  mdCloseDetail();
+  switchPage('diary');
+  openEntry(key);
+});
+document.getElementById('mdAccBtn').addEventListener('click', function(){
+  var key = mdSelected;
+  mdCloseDetail();
+  openAccNew();
+  accDateEl.value = key;
+});
+document.getElementById('mdCloseBtn').addEventListener('click', mdCloseDetail);
+mdModal.addEventListener('click', function(e){ if(e.target === mdModal) mdCloseDetail(); });
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && !mdModal.classList.contains('hidden')) mdCloseDetail();
+});
+
+/* =========================================================
+   记账模块（独立存储 my_account_v1，不影响任务/日记）
+   ========================================================= */
+var ACC_KEY   = 'my_account_v1';
+var ACC_CATS  = {
+  out: ['餐饮','交通','购物','居住','娱乐','医疗','人情','其他'],
+  in:  ['生活费','红包','兼职','理财','其他']
+};
+var accRecords = loadAcc();
+var accMonth   = accYM();
+var accType    = 'out';
+var editingAccId = null;
+
+// 兼容旧记录：收入里原「工资」统一按「生活费」处理
+function normalizeAcc(recs){
+  recs.forEach(function(r){
+    if(r.type === 'in' && r.category === '工资'){ r.category = '生活费'; }
+  });
+  return recs;
+}
+
+function loadAcc(){
+  try{ var r = JSON.parse(localStorage.getItem(ACC_KEY) || '[]'); return normalizeAcc(Array.isArray(r) ? r : []); }
+  catch(e){ return []; }
+}
+function saveAcc(){ localStorage.setItem(ACC_KEY, JSON.stringify(accRecords)); }
+function accYM(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function todayStr(){ return toDateValue(new Date()); }
+function accMonthLabelText(ym){ var p=ym.split('-'); return p[0]+'年'+(+p[1])+'月'; }
+function accMoney(n){ return '¥'+Number(n||0).toFixed(2); }
+
+var accListEl   = document.getElementById('accList');
+var accMetaEl   = document.getElementById('accMeta');
+var accIncomeEl = document.getElementById('accIncome');
+var accExpEl    = document.getElementById('accExpense');
+var accBalEl    = document.getElementById('accBalance');
+var accLabelEl  = document.getElementById('accMonthLabel');
+var accEmptyEl  = document.getElementById('accEmpty');
+var accModalEl  = document.getElementById('accModal');
+var accFormEl   = document.getElementById('accForm');
+var accAmountEl = document.getElementById('accAmount');
+var accAmountHint = document.getElementById('accAmountHint');
+var accDateEl   = document.getElementById('accDate');
+var accCatEl    = document.getElementById('accCategory');
+var accRemarkEl = document.getElementById('accRemark');
+var accSegEl    = document.getElementById('accTypeSeg');
+var accTitleEl  = document.getElementById('accSheetTitle');
+
+function accRecordsOfMonth(){
+  return accRecords.filter(function(r){ return r.date && r.date.indexOf(accMonth) === 0; });
+}
+
+function renderAccount(){
+  var rows = accRecordsOfMonth().slice().sort(function(a,b){
+    if(a.date < b.date) return 1;
+    if(a.date > b.date) return -1;
+    return (a.id < b.id) ? 1 : -1;
+  });
+  var income=0, expense=0;
+  rows.forEach(function(r){
+    var amt = Number(r.amount)||0;
+    if(r.type==='in') income += amt; else expense += amt;
+  });
+  accIncomeEl.textContent = accMoney(income);
+  accExpEl.textContent   = accMoney(expense);
+  var bal = income - expense;
+  accBalEl.textContent   = accMoney(bal);
+  accBalEl.style.color   = bal < 0 ? 'var(--danger)' : 'var(--text)';
+
+  accLabelEl.textContent = accMonth === accYM() ? '本月' : accMonthLabelText(accMonth);
+  accMetaEl.textContent  = (accMonth === accYM() ? '本月 ' : accMonthLabelText(accMonth)+' ') + rows.length + ' 笔';
+
+  accListEl.innerHTML = '';
+  accEmptyEl.classList.toggle('hidden', rows.length > 0);
+
+  rows.forEach(function(r){
+    var card = document.createElement('div');
+    card.className = 'acc-item';
+
+    var main = document.createElement('div');
+    main.className = 'acc-item-main';
+
+    var left = document.createElement('div');
+    left.className = 'acc-item-left';
+    var cat = document.createElement('div');
+    cat.className = 'acc-item-cat';
+    cat.textContent = r.category || '其他';
+    var meta = document.createElement('div');
+    meta.className = 'acc-item-meta';
+    meta.textContent = (r.date || '') + ' · ' + (r.type==='in' ? '收入' : '支出');
+    left.appendChild(cat);
+    left.appendChild(meta);
+    if(r.remark){
+      var rm = document.createElement('div');
+      rm.className = 'acc-item-remark';
+      rm.textContent = r.remark;
+      left.appendChild(rm);
+    }
+
+    var amt = document.createElement('div');
+    amt.className = 'acc-amount ' + (r.type==='in' ? 'in' : 'out');
+    amt.textContent = (r.type==='in' ? '+' : '-') + accMoney(Number(r.amount)||0);
+
+    main.appendChild(left);
+    main.appendChild(amt);
+    card.appendChild(main);
+
+    var side = document.createElement('div');
+    side.className = 'acc-item-side';
+    var tag = document.createElement('span');
+    tag.className = 'acc-tag';
+    tag.textContent = r.type==='in' ? '收入' : '支出';
+    side.appendChild(tag);
+    var editBtn = document.createElement('button');
+    editBtn.type='button'; editBtn.className='acc-mini'; editBtn.textContent='编辑';
+    editBtn.addEventListener('click', function(){ openAccEdit(r.id); });
+    var delBtn = document.createElement('button');
+    delBtn.type='button'; delBtn.className='acc-mini danger'; delBtn.textContent='删除';
+    delBtn.addEventListener('click', function(){ deleteAcc(r.id); });
+    side.appendChild(editBtn);
+    side.appendChild(delBtn);
+    card.appendChild(side);
+
+    accListEl.appendChild(card);
+  });
+}
+
+function accFillCats(){
+  accCatEl.innerHTML = '';
+  ACC_CATS[accType].forEach(function(c){
+    var o=document.createElement('option'); o.value=c; o.textContent=c; accCatEl.appendChild(o);
+  });
+}
+
+function accOpenModal(){
+  accModalEl.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+}
+function accCloseModal(){
+  accModalEl.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+}
+
+function openAccNew(){
+  editingAccId = null;
+  accType = 'out';
+  accTitleEl.textContent = '记一笔';
+  accAmountEl.value = '';
+  accDateEl.value = todayStr();
+  accRemarkEl.value = '';
+  accSegEl.querySelectorAll('button').forEach(function(b){
+    b.classList.toggle('active', b.dataset.type === accType);
+  });
+  accFillCats();
+  accOpenModal();
+  setTimeout(function(){ accAmountEl.focus(); }, 60);
+}
+
+function openAccEdit(id){
+  var r = accRecords.filter(function(x){ return x.id===id; })[0];
+  if(!r) return;
+  editingAccId = id;
+  accType = r.type;
+  accTitleEl.textContent = '修改记账';
+  accAmountEl.value = Number(r.amount)||0;
+  accDateEl.value = r.date || todayStr();
+  accRemarkEl.value = r.remark || '';
+  accSegEl.querySelectorAll('button').forEach(function(b){
+    b.classList.toggle('active', b.dataset.type === accType);
+  });
+  accFillCats();
+  var cat = ACC_CATS[accType].indexOf(r.category) >= 0 ? r.category : ACC_CATS[accType][0];
+  r.category = cat;
+  accCatEl.value = cat;
+  accOpenModal();
+}
+
+function deleteAcc(id){
+  var r = accRecords.filter(function(x){ return x.id===id; })[0];
+  if(!r) return;
+  if(!confirm('确定删除这笔「' + (r.category||'其他') + ' ' + accMoney(Number(r.amount)||0) + '」吗？')) return;
+  accRecords = accRecords.filter(function(x){ return x.id!==id; });
+  saveAcc(); renderAccount();
+}
+
+accSegEl.addEventListener('click', function(e){
+  var btn = e.target.closest('button');
+  if(!btn) return;
+  accType = btn.dataset.type;
+  accSegEl.querySelectorAll('button').forEach(function(b){
+    b.classList.toggle('active', b === btn);
+  });
+  accFillCats();
+});
+
+document.getElementById('accPrevMonth').addEventListener('click', function(){
+  var p=accMonth.split('-'); var y=+p[0], m=+p[1]-1;
+  if(m<1){ m=12; y--; }
+  accMonth = y+'-'+String(m).padStart(2,'0');
+  renderAccount();
+});
+document.getElementById('accNextMonth').addEventListener('click', function(){
+  var p=accMonth.split('-'); var y=+p[0], m=+p[1]+1;
+  if(m>12){ m=1; y++; }
+  accMonth = y+'-'+String(m).padStart(2,'0');
+  renderAccount();
+});
+
+document.getElementById('fabAcc').addEventListener('click', openAccNew);
+document.getElementById('accCloseBtn').addEventListener('click', accCloseModal);
+document.getElementById('accCancelBtn').addEventListener('click', accCloseModal);
+accModalEl.addEventListener('click', function(e){ if(e.target===accModalEl) accCloseModal(); });
+
+// 日期控件：不限制可选范围（过去/未来均可），拦截冒泡避免被遮罩关闭，兜底唤起系统选择器
+accDateEl.removeAttribute('min');
+accDateEl.removeAttribute('max');
+['click','touchstart','touchend'].forEach(function(ev){
+  accDateEl.addEventListener(ev, function(e){ e.stopPropagation(); }, { passive:true });
+});
+accDateEl.addEventListener('click', function(){
+  try{ if(typeof accDateEl.showPicker === 'function'){ accDateEl.showPicker(); } }catch(err){ /* 降级原生点击 */ }
+});
+
+accFormEl.addEventListener('submit', function(e){
+  e.preventDefault();
+  var amt = parseFloat(accAmountEl.value);
+  accAmountHint.textContent = '';
+  if(isNaN(amt) || amt <= 0){
+    accAmountHint.textContent = '请输入大于 0 的金额';
+    return;
+  }
+  var date = accDateEl.value || todayStr();
+  var category = accCatEl.value || ACC_CATS[accType][0];
+  var remark = accRemarkEl.value.trim();
+
+  if(editingAccId){
+    var r = accRecords.filter(function(x){ return x.id===editingAccId; })[0];
+    if(r){
+      r.type=accType; r.amount=Math.round(amt*100)/100; r.date=date; r.category=category; r.remark=remark;
+    }
+  } else {
+    accRecords.push({
+      id: makeId(), type: accType, amount: Math.round(amt*100)/100,
+      date: date, category: category, remark: remark
+    });
+  }
+  saveAcc(); renderAccount(); accCloseModal();
+  toast(editingAccId ? '已保存修改' : '已记账');
 });
 
 // 系统返回键：按历史栈逐级回退，不在编辑页直接退出网页
@@ -3404,18 +4086,23 @@ document.addEventListener('keydown', function(e){
   if(e.key === 'Escape' && !backupModal.classList.contains('hidden')) closeBackup();
 });
 
-// 打包：任务 + 日记
+// 打包：任务 + 日记 + 记账
 function packAll(){
   return { app: 'task-diary', version: 1, exportedAt: new Date().toISOString(),
-           tasks: items, diary: diary };
+           tasks: items, diary: diary, account: accRecords };
 }
 
 // 把一份备份写回本地存储
 function applyBackup(data){
+  if(!data || typeof data !== 'object') return;
   var tasks = Array.isArray(data.tasks) ? data.tasks : [];
   var dData = (data.diary && typeof data.diary === 'object') ? data.diary : {};
+  var aData = Array.isArray(data.account) ? normalizeAcc(data.account.slice()) : [];
   localStorage.setItem(KEY, JSON.stringify(tasks));
   localStorage.setItem(DKEY, JSON.stringify(dData));
+  localStorage.setItem(ACC_KEY, JSON.stringify(aData));
+  accRecords = aData;
+  renderAccount();
 }
 
 /* ---------- 导出 JSON 备份 ---------- */
@@ -3453,7 +4140,7 @@ importFile.addEventListener('change', function(){
       toast('这不是有效的备份文件，没有导入');
       return;
     }
-    if(!confirm('导入会覆盖当前本地全部任务与日记，确定继续吗？')){
+    if(!confirm('导入会覆盖当前本地全部任务、日记与记账，确定继续吗？')){
       importFile.value = '';
       return;
     }
@@ -3489,6 +4176,8 @@ renderList();               // 日记页先进入列表
 renderCalendar();
 try{ history.replaceState({route:'tasks'},''); }catch(e){}   // 根视图记为任务页
 </script>
+<script>
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+</script>
 </body>
 </html>
