@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
 <link rel="apple-touch-icon" href="icon-192.png" />
-<link rel="manifest" href="manifest.webmanifest" />
+<link rel="manifest" id="appManifest" href="manifest.webmanifest" />
 <title>MYDAY · 任务日记</title>
 <style>
   /* ===== 配色：米白 + 暖灰 + 深棕，不用花哨色 ===== */
@@ -106,7 +106,7 @@
     padding:3px 6px;border-radius:8px;cursor:pointer;white-space:nowrap;flex-shrink:0;
   }
   .wk-range:hover{background:#f7f1e6;color:#7a6550;}
-  .week-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+  .week-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;animation:stripFade .18s ease;}
 
   /* 不在当前周时出现的「回到本周」 */
   .week-foot{display:flex;justify-content:center;padding-top:7px;}
@@ -153,6 +153,21 @@
   .marks{position:relative;width:100%;height:8px;display:flex;justify-content:center;gap:2px;}
   .bar{position:absolute;left:-3px;right:-3px;bottom:0;height:3px;border-radius:2px;background:#cdb695;}
   .dot{width:4px;height:4px;border-radius:50%;background:#8a6a45;}
+
+  /* ===== 表单内的周历条（日期选择） ===== */
+  .strip-date-input{display:none !important;}
+  .date-strip{margin-top:8px;}
+  .strip-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;}
+  .strip-range{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.2px;}
+  .strip-nav{
+    width:28px;height:28px;border:none;border-radius:9px;background:transparent;
+    color:#a2957f;font-family:inherit;font-size:18px;line-height:1;cursor:pointer;transition:.18s;
+  }
+  .strip-nav:hover{background:#f7f1e6;color:var(--accent);}
+  .strip-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+  .strip-days.enter{animation:stripFade .18s ease;}
+  @keyframes stripFade{from{opacity:.4;transform:translateY(2px);}to{opacity:1;transform:none;}}
+  body.night .strip-nav:hover{background:#332f2b;color:#e0bd93;}
 
   /* 筛选提示条 */
   .filter-bar{
@@ -401,7 +416,7 @@
     width:5px;height:5px;border-radius:50%;background:#b08968;display:none;flex-shrink:0;
   }
   .date-pill.filled .has-dot{display:block;}
-  .saved{font-size:11px;color:#b9ad99;opacity:0;transition:opacity .3s;margin-left:auto;}
+  .saved{font-size:11px;color:#b9ad99;opacity:0;transition:opacity .3s;}
   .saved.show{opacity:1;}
 
   /* 编辑区：纸页感，内部滚动 */
@@ -985,7 +1000,7 @@
     <!-- 视图二：单篇编辑 / 查看 -->
     <div class="diary-editor-view hidden" id="diaryEditorView">
       <div class="diary-head">
-        <button type="button" class="past-btn back-btn" id="backBtn">← 返回</button>
+        <button type="button" class="done-btn" id="doneBtn">完成</button>
         <label class="date-pill" id="datePill">
           <i class="has-dot"></i>
           <span id="diaryDateText">今天</span>
@@ -1085,9 +1100,10 @@
           <label class="field" id="dueField">
             <span>截止时间（可不填）</span>
             <div class="time-pair">
-              <input type="date" id="due" />
+              <input type="date" id="due" class="strip-date-input" />
               <input type="time" id="dueTime" />
             </div>
+            <div class="date-strip" data-for="due"></div>
             <p class="hint" id="dueHint"></p>
           </label>
 
@@ -1095,23 +1111,25 @@
             <label class="field">
               <span>开始时间（可不填）</span>
               <div class="time-pair">
-                <input type="date" id="start" />
+                <input type="date" id="start" class="strip-date-input" />
                 <input type="time" id="startTime" />
               </div>
+              <div class="date-strip" data-for="start"></div>
               <p class="hint" id="startHint"></p>
             </label>
             <label class="field">
               <span>结束时间（可不填）</span>
               <div class="time-pair">
-                <input type="date" id="end" />
+                <input type="date" id="end" class="strip-date-input" />
                 <input type="time" id="endTime" />
               </div>
+              <div class="date-strip" data-for="end"></div>
               <p class="hint" id="endHint"></p>
             </label>
           </div>
-
-          <button type="submit" class="btn primary" id="submitBtn">添加任务</button>
         </div>
+
+        <button type="submit" class="btn primary block" id="submitBtn" style="margin-top:8px;">添加任务</button>
 
         <button type="button" class="btn ghost block hidden" id="cancelBtn" style="margin-top:8px;">取消编辑</button>
       </form>
@@ -1402,6 +1420,7 @@ var emptyEl = document.getElementById('empty');
 var metaEl  = document.getElementById('meta');
 
 var weekDaysEl = document.getElementById('weekDays');
+var weekCardEl = document.getElementById('weekCard');
 var weekRangeEl= document.getElementById('weekRange');
 var weekLabelEl= document.getElementById('weekLabel');
 var weekRangeBtn = document.getElementById('weekRangeBtn');
@@ -1433,6 +1452,81 @@ var startIn   = document.getElementById('start');
 var startTimeIn = document.getElementById('startTime');
 var endIn     = document.getElementById('end');
 var endTimeIn = document.getElementById('endTime');
+
+/* ---------- 表单内周历条：按周选择日期，时分仍用原有时间框 ---------- */
+var STRIP_WEEK = ['周一','周二','周三','周四','周五','周六','周日'];
+function stripDays(anchor){
+  var todayKey = toDateValue(new Date()); var out = [];
+  for(var i = 0; i < 7; i++){
+    var d = new Date(anchor.getTime() + i * 86400000); var key = toDateValue(d);
+    out.push({ key:key, week:STRIP_WEEK[i], dayNum:d.getDate(), month:d.getMonth()+1, year:d.getFullYear(), isToday:key===todayKey });
+  }
+  return out;
+}
+function stripRangeText(days){
+  var a = days[0], b = days[6], thisYear = new Date().getFullYear();
+  var s = (a.year!==thisYear ? a.year+'年' : '') + a.month+'月'+a.dayNum+'日 - ';
+  if(b.year!==a.year) s += b.year+'年';
+  return s + b.month+'月'+b.dayNum+'日';
+}
+function createDateStrip(inputEl, mountEl){
+  var anchor = inputEl.value ? mondayOf(new Date(parseDate(inputEl.value).t)) : mondayOf(new Date());
+  var api = { anchor: anchor };
+
+  function render(){
+    var days = stripDays(api.anchor);
+    mountEl.innerHTML = '';
+    var head = document.createElement('div'); head.className = 'strip-head';
+    var prev = document.createElement('button'); prev.type = 'button'; prev.className = 'strip-nav'; prev.textContent = '‹'; prev.setAttribute('aria-label','上一周');
+    var range = document.createElement('span'); range.className = 'strip-range'; range.textContent = stripRangeText(days);
+    var next = document.createElement('button'); next.type = 'button'; next.className = 'strip-nav'; next.textContent = '›'; next.setAttribute('aria-label','下一周');
+    head.append(prev, range, next);
+    var grid = document.createElement('div'); grid.className = 'strip-days enter';
+    days.forEach(function(d){
+      var b = document.createElement('button'); b.type = 'button';
+      b.className = 'day' + (d.key===inputEl.value ? ' selected' : '') + (d.isToday ? ' today' : '');
+      var wd = document.createElement('span'); wd.className = 'wd'; wd.textContent = d.week;
+      var num = document.createElement('span'); num.className = 'num'; num.textContent = d.dayNum;
+      b.append(wd, num);
+      b.addEventListener('click', function(){
+        inputEl.value = d.key;
+        api.anchor = mondayOf(new Date(parseDate(d.key).t));
+        render();
+        inputEl.dispatchEvent(new Event('change'));
+      });
+      grid.appendChild(b);
+    });
+    mountEl.append(head, grid);
+    prev.addEventListener('click', function(){ api.anchor = new Date(api.anchor.getTime() - 7*86400000); render(); });
+    next.addEventListener('click', function(){ api.anchor = new Date(api.anchor.getTime() + 7*86400000); render(); });
+  }
+
+  // 触摸滑动：横向超阈值整周切换，纵向交给页面滚动（只注册一次）
+  attachWeekSwipe(mountEl, function(dir){
+    api.anchor = new Date(api.anchor.getTime() + dir * 7 * 86400000);
+    render();
+  });
+
+  // 横向滚轮（触控板/鼠标横向滚动）翻周
+  mountEl.addEventListener('wheel', function(e){
+    var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : 0;
+    if(Math.abs(d) < 12) return;
+    e.preventDefault();
+    api.anchor = new Date(api.anchor.getTime() + (d < 0 ? 7 : -7) * 86400000);
+    render();
+  }, { passive:false });
+
+  api.setValue = function(v){
+    inputEl.value = v || '';
+    api.anchor = v ? mondayOf(new Date(parseDate(v).t)) : mondayOf(new Date());
+    render();
+  };
+  render();
+  return api;
+}
+var dueStrip   = createDateStrip(dueIn,   document.querySelector('[data-for="due"]'));
+var startStrip = createDateStrip(startIn, document.querySelector('[data-for="start"]'));
+var endStrip   = createDateStrip(endIn,   document.querySelector('[data-for="end"]'));
 var dueField  = document.getElementById('dueField');
 var rangeBox  = document.getElementById('rangeFields');
 var titleHint = document.getElementById('titleHint');
@@ -1573,6 +1667,37 @@ function shiftWeek(n){
   render();
 }
 
+/* 通用周历触摸滑动：横向 >50px 且横向明显大于纵向才翻周；纵向交页面滚动；带防抖 */
+function attachWeekSwipe(container, onSwipe){
+  var THRESH = 50, DEBOUNCE = 260;
+  var sx = 0, sy = 0, axis = null, hdx = 0, last = 0;
+  container.addEventListener('touchstart', function(e){
+    var t = e.touches[0]; sx = t.clientX; sy = t.clientY; axis = null; hdx = 0;
+  }, { passive:true });
+  container.addEventListener('touchmove', function(e){
+    if(!e.touches.length) return;
+    var t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if(axis === null){
+      if(Math.abs(dx) > 10 || Math.abs(dy) > 10){
+        axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'h' : 'v';
+      }
+    }
+    // 只在已判定为横向手势时取消默认，纵向不拦截
+    if(axis === 'h'){ hdx = dx; e.preventDefault(); }
+  }, { passive:false });
+  function finish(){
+    if(axis === 'h' && Math.abs(hdx) > THRESH){
+      var now = Date.now();
+      if(now - last < DEBOUNCE){ axis = null; hdx = 0; return; }
+      last = now;
+      onSwipe(hdx < 0 ? 1 : -1);   // 左滑下一周(+1)，右滑上一周(-1)
+    }
+    axis = null; hdx = 0;
+  }
+  container.addEventListener('touchend', finish, { passive:true });
+  container.addEventListener('touchcancel', function(){ axis = null; hdx = 0; }, { passive:true });
+}
+
 function jumpToDate(str){
   if(!str) return;
   var d = new Date(parseDate(str).t);
@@ -1598,6 +1723,7 @@ function closePicker(){ picker.classList.add('hidden'); }
 prevWeekBtn.addEventListener('click', function(e){ e.stopPropagation(); shiftWeek(-1); });
 nextWeekBtn.addEventListener('click', function(e){ e.stopPropagation(); shiftWeek(1); });
 backWeekBtn.addEventListener('click', goThisWeek);
+attachWeekSwipe(weekCardEl, shiftWeek);   // 顶部周历触摸滑动翻周
 
 // 点右上角日期范围 或 左侧文字，都弹出日期选择器
 weekRangeBtn.addEventListener('click', function(e){ e.stopPropagation(); openPicker(); });
@@ -1810,11 +1936,11 @@ function openEdit(id){
   setType(target.type);
   titleIn.value = target.title;
   placeIn.value = target.place || '';
-  dueIn.value   = target.due || '';
+  dueStrip.setValue(target.due || '');
   dueTimeIn.value = target.dueTime || target.time || '';
-  startIn.value = target.start || '';
+  startStrip.setValue(target.start || '');
   startTimeIn.value = target.startTime || '';
-  endIn.value   = target.end || '';
+  endStrip.setValue(target.end || '');
   endTimeIn.value = target.endTime || '';
   starIn.checked = !!target.star;
 
@@ -1987,6 +2113,7 @@ function resetForm(){
   dueIn.value = ''; dueTimeIn.value = '';
   startIn.value = ''; startTimeIn.value = '';
   endIn.value = ''; endTimeIn.value = '';
+  dueStrip.setValue(''); startStrip.setValue(''); endStrip.setValue('');
 }
 
 /* =========================================================
@@ -2390,25 +2517,55 @@ var tabBtns   = document.querySelectorAll('.tabbar button');
 var scrollMem = { tasks: 0, diary: 0 };   // 各页各自记住滚动位置
 var curPage   = 'tasks';
 
+/* ---------- 历史栈：任务页 / 日记列表 / 日记编辑 三级视图 ---------- */
+function getRoute(){ var s=history.state; return (s&&s.route)?s.route:'tasks'; }
+function pushRoute(route){ try{ history.pushState({route:route},''); }catch(e){} }
+
+function paintTasks(){
+  curPage='tasks';
+  pageTasks.classList.add('active');
+  pageDiary.classList.remove('active');
+  Array.prototype.forEach.call(tabBtns,function(b){ b.classList.toggle('active', b.dataset.page==='tasks'); });
+  fab.classList.remove('hidden');
+}
+function paintDiaryList(){
+  curPage='diary';
+  diaryView='list';
+  editing=false;
+  clearTimeout(dSaveTimer); dSaveTimer=null;
+  pageTasks.classList.remove('active');
+  pageDiary.classList.add('active');
+  document.body.classList.remove('editing');
+  diaryEditorView.classList.add('hidden');
+  diaryListView.classList.remove('hidden');
+  Array.prototype.forEach.call(tabBtns,function(b){ b.classList.toggle('active', b.dataset.page==='diary'); });
+  fab.classList.add('hidden');
+  renderList();
+}
+
 function switchPage(name){
-  if(name === curPage) return;
-  if(curPage === 'diary'){ if(editing) backToList(); else flushDiary(); }   // 离开日记页先保存并返回列表
-  scrollMem[curPage] = window.pageYOffset || 0;
-
-  curPage = name;
-  pageTasks.classList.toggle('active', name === 'tasks');
-  pageDiary.classList.toggle('active', name === 'diary');
-  Array.prototype.forEach.call(tabBtns, function(b){
-    b.classList.toggle('active', b.dataset.page === name);
-  });
-  fab.classList.toggle('hidden', name !== 'tasks');    // 加号只在任务页出现
-
-  if(name === 'diary') renderDiary();
-  window.scrollTo(0, scrollMem[name] || 0);
+  if(name===curPage) return;
+  if(curPage==='diary'){ if(editing) leaveEditorToList(); else flushDiary(); }
+  scrollMem[curPage]=window.pageYOffset||0;
+  if(name==='diary'){
+    pushRoute('diary-list');
+    paintDiaryList();
+  } else {
+    if(getRoute()==='diary-list'){ history.back(); } else { paintTasks(); }
+  }
+  window.scrollTo(0, scrollMem[name]||0);
 }
 
 Array.prototype.forEach.call(tabBtns, function(b){
   b.addEventListener('click', function(){ switchPage(b.dataset.page); });
+});
+
+// 系统返回键：按历史栈逐级回退，不在编辑页直接退出网页
+window.addEventListener('popstate', function(){
+  var r=getRoute();
+  if(r==='diary-editor'){ if(editing) leaveEditorToList(); return; }
+  if(r==='diary-list'){ if(editing) writeDiary(); paintDiaryList(); }
+  else { if(editing) writeDiary(); paintTasks(); }
 });
 
 /* =========================================================
@@ -2447,7 +2604,7 @@ var diaryEditorView = document.getElementById('diaryEditorView');
 var diaryCardList   = document.getElementById('diaryCardList');
 var diaryEmptyList  = document.getElementById('diaryEmptyList');
 var newNoteBtn      = document.getElementById('newNoteBtn');
-var backBtn         = document.getElementById('backBtn');
+var doneBtn         = document.getElementById('doneBtn');
 var editing        = false;            // 是否处于单篇编辑状态
 var diaryView      = 'list';          // list | editor
 var writingColor   = '';              // 当前书写颜色：'' 表示跟随正文继承色
@@ -2484,38 +2641,80 @@ function isBlackColor(el){
   return false;
 }
 
-// 只保留 <br> 与 <span class="c-*">，其余标签剥开、属性清除；黑色标记一并去掉
+// 块级标签：各自成一行，避免空段落被剥开后整行丢失
+var BLOCK_TAGS = { P:1, DIV:1, H1:1, H2:1, H3:1, H4:1, H5:1, H6:1, LI:1, BLOCKQUOTE:1, UL:1, OL:1, SECTION:1, ARTICLE:1, DETAILS:1 };
+
+// 只保留 <br> 与 <span class="c-*">，其余标签剥开、属性清除；黑色标记一并去掉；空行结构保留
 function sanitize(html){
   var t = document.createElement('div');
   t.innerHTML = html || '';
-  function unwrap(node){
-    while(node.firstChild) node.parentNode.insertBefore(node.firstChild, node);
-    node.remove();
-  }
-  function walk(node){
-    Array.prototype.slice.call(node.childNodes).forEach(function(ch){
+
+  // 把内联内容写入 out，保留颜色 span 与 br，剥开其余内联标签
+  function inlineInto(src, out){
+    Array.prototype.slice.call(src.childNodes).forEach(function(ch){
+      if(ch.nodeType === 3){ out.appendChild(ch.cloneNode(false)); return; }
       if(ch.nodeType !== 1) return;
       var tag = ch.tagName;
-      if(tag === 'BR') return;
+      if(tag === 'BR'){ out.appendChild(document.createElement('br')); return; }
       if(tag === 'SPAN' && COLOR_CLASSES[ch.className] && !isBlackColor(ch)){
-        Array.prototype.slice.call(ch.attributes).forEach(function(a){
-          if(a.name !== 'class') ch.removeAttribute(a.name);
-        });
-        walk(ch); return;
+        var sp = document.createElement('span');
+        sp.className = ch.className;
+        inlineInto(ch, sp);
+        out.appendChild(sp); return;
       }
-      walk(ch); unwrap(ch);
+      if(BLOCK_TAGS[tag]){
+        inlineInto(ch, out);   // 嵌套块剥开，文字顺序保留，不在此另起行
+        return;
+      }
+      inlineInto(ch, out);   // 剥开其余内联标签，文字保留
     });
   }
-  walk(t);
+
+  // 按顶层块 / br 拆成一行行的片段，空块也作为一行保留下来
+  var lines = [];
+  function collectLines(node, arr){
+    function last(){ if(!arr.length) arr.push(document.createDocumentFragment()); return arr[arr.length - 1]; }
+    Array.prototype.slice.call(node.childNodes).forEach(function(ch){
+      if(ch.nodeType === 3){ last().appendChild(ch.cloneNode(false)); return; }
+      if(ch.nodeType !== 1) return;
+      var tag = ch.tagName;
+      if(tag === 'BR'){ arr.push(document.createDocumentFragment()); return; }
+      if(BLOCK_TAGS[tag]){
+        var f = document.createDocumentFragment();
+        inlineInto(ch, f);
+        arr.push(f); return;
+      }
+      inlineInto(ch, last());
+    });
+  }
+
+  collectLines(t, lines);
+
+  // 逐行清洗后用 <br> 拼回；空行占位 br 去掉，靠分隔 br 保留空行；尾部空行补一个 br
+  var out = [];
+  lines.forEach(function(f, i){
+    var wrap = document.createElement('div');
+    wrap.appendChild(f);
+    var hasText = wrap.textContent.trim().length > 0;
+    if(!hasText){
+      wrap.querySelectorAll('br').forEach(function(b){ b.remove(); });
+    }
+    if(i === lines.length - 1 && !hasText) wrap.appendChild(document.createElement('br'));
+    out.push(wrap.innerHTML);
+  });
+
+  var result = document.createElement('div');
+  result.innerHTML = out.join('<br>');
+
   // 合并嵌套的同色 span，避免颜色包裹一层层套下去
-  t.querySelectorAll('span.c-red,span.c-green,span.c-blue,span.c-orange,span.c-plum').forEach(function(span){
+  result.querySelectorAll('span.c-red,span.c-green,span.c-blue,span.c-orange,span.c-plum').forEach(function(span){
     var p = span.parentNode;
     if(p && p.tagName === 'SPAN' && p.className === span.className){
       while(span.firstChild) p.insertBefore(span.firstChild, span);
       p.removeChild(span);
     }
   });
-  return t.innerHTML;
+  return result.innerHTML;
 }
 // 剥开片段里所有颜色包裹（颜色 class / font / 内联 color），文字保留、回到继承颜色
 function stripColorMarks(root){
@@ -2566,11 +2765,12 @@ function writeDiary(){
   var html = sanitize(diaryEditor.innerHTML);
   if(stripText(html)) diary[diaryDate] = html;
   else delete diary[diaryDate];
-  saveDiaryFile();
+  try{ saveDiaryFile(); }catch(e){ return false; }
   flashSaved();
   syncDateMark();
   renderHistory();
   updateCount();
+  return true;
 }
 // 把还在等的那次自动保存立刻执行
 function flushDiary(){
@@ -2755,6 +2955,7 @@ function openEntry(key){
   savedRange = null;
   closeColorPop();
   syncColorUI();
+  if(getRoute() !== 'diary-editor') pushRoute('diary-editor');
   diaryView = 'editor';
   editing = true;
   diaryListView.classList.add('hidden');
@@ -2776,20 +2977,20 @@ function openEntry(key){
 }
 function backToList(){
   if(!editing) return;
-  editing = false;
-  clearTimeout(dSaveTimer); dSaveTimer = null;
-  writeDiary();                       // 返回前一定落盘
-  document.body.classList.remove('editing');
-  diaryEditorView.classList.add('hidden');
-  diaryListView.classList.remove('hidden');
-  diaryView = 'list';
-  if(document.activeElement === diaryEditor) diaryEditor.blur();
-  renderList();
+  var ok = writeDiary();
+  if(!ok){ toast('保存失败，内容还留在页面上，请重试'); return; }
+  // 回退到历史栈上一级（列表 / 任务页）；没有更深记录时直接显示列表
+  if(getRoute() === 'diary-editor'){ history.back(); }
+  else { paintDiaryList(); }
+}
+var leaveEditorToList = backToList;
+function finishEditor(){
+  backToList();
 }
 function newEntry(){
   openEntry(toDateValue(new Date()));
 }
-backBtn.addEventListener('click', backToList);
+doneBtn.addEventListener('click', finishEditor);
 newNoteBtn.addEventListener('click', newEntry);
 
 // 兼容旧调用：切到某一天（直接进入单篇编辑）
@@ -3286,11 +3487,8 @@ diaryDateInput.value = diaryDate;
 diaryDateText.textContent = shortDateText(diaryDate);
 renderList();               // 日记页先进入列表
 renderCalendar();
+try{ history.replaceState({route:'tasks'},''); }catch(e){}   // 根视图记为任务页
 </script>
-<script>
-if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
-}
-</script>
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 </body>
 </html>
